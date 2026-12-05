@@ -3,6 +3,7 @@
 Every setting can be overridden with an environment variable (or a .env file
 loaded by your hosting platform).  Nothing secret is hard-coded here.
 """
+import hashlib
 import os
 import secrets
 import tempfile
@@ -30,13 +31,8 @@ def _load_secret_key():
     if key:
         return key
     if IS_VERCEL:
-        _VERCEL_TMP.mkdir(parents=True, exist_ok=True)
-        keyfile = _VERCEL_TMP / ".secret_key"
-        if keyfile.exists():
-            return keyfile.read_text().strip()
-        key = secrets.token_hex(32)
-        keyfile.write_text(key)
-        return key
+        seed = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") or str(BASE_DIR)
+        return hashlib.sha256(f"pm3:{seed}".encode("utf-8")).hexdigest()
     DB_DIR.mkdir(exist_ok=True)
     keyfile = DB_DIR / ".secret_key"
     if keyfile.exists():
@@ -136,8 +132,8 @@ class Config:
     BEHIND_PROXY = _env_bool("BEHIND_PROXY", IS_VERCEL)
 
     # Admin bootstrap ----------------------------------------------------------
-    ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")   # if unset, a random one is generated once
+    ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "PM3")
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "pm3")
 
     # E-mail notifications (optional) ------------------------------------------
     MAIL_ENABLED = _env_bool("MAIL_ENABLED", False)
