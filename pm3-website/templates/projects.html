@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ic, project_row, project_modal, page_hero %}
+{% block title %}Our Projects | PM3 Constructions & Contractors{% endblock %}
+{% block desc %}Browse PM3 projects across civil construction, wind energy, electrical works and E&M services in Tamil Nadu.{% endblock %}
+{% block content %}
+{{ page_hero('Project Showcase', 'Our Projects', 'Browse our work by category. Select any project to see its details.') }}
+<section class="section tight">
+  {% if sample_count %}<div class="wrap"><div class="notice reveal">{{ ic('star') }}<p><b>Sample content:</b> Cards marked <em>SAMPLE CONTENT</em> are placeholders showing how projects will appear. Real PM3 project photographs and details are being added.</p></div></div>{% endif %}
+  {% if rows %}
+    {% for row in rows %}{{ project_row(row) }}{% endfor %}
+  {% else %}
+    <div class="wrap"><div class="empty glass">{{ ic('image') }}<h3>Projects coming soon</h3><p>We are preparing our project showcase. Meanwhile, tell us about your requirement.</p><a class="btn btn-gold" href="{{ url_for('quote_page') }}">Request a Quote</a></div></div>
+  {% endif %}
+</section>
+{{ project_modal(projects_json) }}
+{% endblock %}

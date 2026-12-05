@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ic %}
+{% block title %}{{ title }} | PM3 Constructions & Contractors{% endblock %}
+{% block content %}
+<section class="err-page">
+  <div class="err-scene" aria-hidden="true"><svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice"><g transform="translate(300 90) scale(.9)"><use href="#turbine"/></g><g transform="translate(1100 110) scale(.7)"><use href="#turbine"/></g><path d="M0 270 Q400 235 800 260 T1440 248" fill="none" stroke="url(#gold)" stroke-width="2"/></svg></div>
+  <div class="wrap center">
+    <div class="err-code gold-text">{{ code }}</div>
+    <h1>{{ title }}</h1>
+    <p class="lead">{{ text }}</p>
+    <div class="btn-row center-row"><a class="btn btn-gold btn-lg" href="{{ url_for('index') }}">Back to Home</a><a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">Contact Us</a></div>
+  </div>
+</section>
+{% endblock %}

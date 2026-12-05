@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+database/pm3.db*
+database/.secret_key
+database/private_uploads/
+static/uploads/projects/*
+!static/uploads/projects/.gitkeep
+.env
+_previous_draft/

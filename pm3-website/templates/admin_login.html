@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ic %}
+{% block title %}Administrator Login | PM3{% endblock %}
+{% block head %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block body_class %}admin-login-page{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-scene" aria-hidden="true"><svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="800" fill="url(#skyg)"/><circle cx="720" cy="420" r="420" fill="url(#glowg)"/><g transform="translate(200 420) scale(1.2)"><use href="#turbine"/></g><g transform="translate(1250 480) scale(1)"><use href="#turbine"/></g><path d="M0 700 Q400 640 800 690 T1440 670 V800 H0Z" fill="#071120"/><path d="M0 700 Q400 640 800 690 T1440 670" fill="none" stroke="url(#gold)" stroke-width="2.5"/></svg></div>
+  <form class="glass login-card" method="post" action="{{ url_for('admin_login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <img src="{{ asset('images/pm3-logo.png') }}" alt="PM3" width="150" height="33">
+    <h1>Administrator Login</h1>
+    <p class="muted">Authorised PM3 staff only.</p>
+    <div class="login-flash">{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="notice {{ cat }}">{{ msg }}</div>{% endfor %}</div>
+    <div class="field"><label for="u">Username</label><input id="u" name="username" required autocomplete="username" autofocus></div>
+    <div class="field"><label for="p">Password</label><input id="p" name="password" type="password" required autocomplete="current-password"></div>
+    <button class="btn btn-gold btn-lg block" type="submit">Sign In {{ ic('arrow') }}</button>
+    <a class="back-link" href="{{ url_for('index') }}">← Back to website</a>
+  </form>
+</section>
+{% endblock %}

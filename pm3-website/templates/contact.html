@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ic, page_hero %}
+{% block title %}Contact Us | PM3 Constructions & Contractors, Tirunelveli{% endblock %}
+{% block desc %}Contact PM3 Constructions & Contractors – call 8056974310 / 9865442527, WhatsApp or visit us at Ukkirankottai, Tirunelveli District, Tamil Nadu.{% endblock %}
+{% block content %}
+{{ page_hero('Contact Us', 'Get in Touch', 'Call, WhatsApp, e-mail or send us a message – we will respond as soon as possible.') }}
+<section class="section">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <div class="info-cards">
+        <div class="glass info" data-tilt>{{ ic('phone') }}<div><h4>Phone</h4>{% for p in company.phones %}<a href="tel:+91{{ p }}">{{ p }}</a>{% endfor %}</div></div>
+        <div class="glass info" data-tilt>{{ ic('mail') }}<div><h4>Email</h4><a href="mailto:{{ company.email }}">{{ company.email }}</a></div></div>
+        <div class="glass info" data-tilt>{{ ic('pin') }}<div><h4>Office Address</h4><p>{{ company.address_lines | join('<br>' | safe) }}</p></div></div>
+      </div>
+      <a class="btn btn-wa btn-lg block" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3 Constructions & Contractors, I would like to discuss a project.') }}">{{ ic('whatsapp') }} Chat on WhatsApp</a>
+      <a class="btn btn-ghost btn-lg block" href="tel:+91{{ company.phones[0] }}">{{ ic('phone') }} Call {{ company.phones[0] }}</a>
+    </div>
+
+    <form class="glass form" id="contactForm" action="{{ url_for('contact_send') }}" method="post" novalidate data-ajax>
+      <h3>Send us a message</h3>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><label for="c-name">Your Name *</label><input id="c-name" name="name" required maxlength="80" autocomplete="name"><small class="err"></small></div>
+      <div class="two">
+        <div class="field"><label for="c-phone">Mobile Number</label><input id="c-phone" name="phone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="10-digit mobile"><small class="err"></small></div>
+        <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" maxlength="120" autocomplete="email"><small class="err"></small></div>
+      </div>
+      <div class="field"><label for="c-subject">Subject</label><input id="c-subject" name="subject" maxlength="120"></div>
+      <div class="field"><label for="c-msg">Message *</label><textarea id="c-msg" name="message" rows="5" required maxlength="2000"></textarea><small class="err"></small></div>
+      <button class="btn btn-gold btn-lg block" type="submit"><span class="lbl">Send Message</span><span class="spin-ring"></span></button>
+      <p class="form-note">Provide a mobile number or an email so that we can reply.</p>
+    </form>
+  </div>
+</section>
+<section class="section alt tight">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Find Us</span><h2>Our <span class="gold-text">Location</span></h2></div>
+    <div class="map glass reveal"><iframe title="PM3 location on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={{ company.map_query | urlencode }}&output=embed"></iframe></div>
+    <p class="center"><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ company.map_query | urlencode }}">{{ ic('pin') }} Open in Google Maps</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PM3 Constructions & Contractors | Civil, Wind Energy, Electrical & E&M Works – Tirunelveli{% endblock %}</title>
+  <meta name="description" content="{% block desc %}PM3 Constructions & Contractors, Ukkirankottai, Tirunelveli – wind energy works, civil constructions, electrical works and E&M services. Quality, Safety, Commitment.{% endblock %}">
+  <meta name="theme-color" content="#030B18">
+  <link rel="canonical" href="{{ site_base }}{{ request.path }}">
+  <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ company.name }}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.desc() }}">
+  <meta property="og:url" content="{{ site_base }}{{ request.path }}">
+  <meta property="og:image" content="{{ site_base }}{{ asset('images/pm3-logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <noscript><style>#preloader{display:none!important}</style></noscript>
+  {% block head %}{% endblock %}
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org", "@type": "GeneralContractor", "name": company.name,
+    "legalName": company.legal_name, "url": site_base, "email": company.email,
+    "telephone": ["+91" ~ company.phones[0], "+91" ~ company.phones[1]],
+    "slogan": company.tagline, "taxID": company.gst,
+    "founder": {"@type": "Person", "name": company.founder},
+    "address": {"@type": "PostalAddress", "streetAddress": "1/138, Panchayat Office Street, Ukkirankottai",
+      "addressLocality": "Manur Taluk, Tirunelveli", "addressRegion": "Tamil Nadu", "postalCode": "627202", "addressCountry": "IN"}
+  } | tojson }}</script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% include '_sprite.html' %}
+<div id="preloader" aria-hidden="true"><div class="pl-inner"><img src="{{ asset('images/pm3-logo.png') }}" alt=""><div class="pl-bar"><span></span></div></div></div>
+<div id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+{% block header %}
+<header id="nav" class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="PM3 Constructions & Contractors – Home">
+      <img src="{{ asset('images/pm3-logo.png') }}" alt="PM3" width="95" height="21">
+      <span class="brand-text"><b>CONSTRUCTIONS</b><i>& CONTRACTORS</i></span>
+    </a>
+    <nav id="menu" class="menu" aria-label="Main navigation">
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('index') }}" class="{{ 'on' if ep=='index' }}">Home</a>
+      <a href="{{ url_for('about') }}" class="{{ 'on' if ep=='about' }}">About Us</a>
+      <a href="{{ url_for('services') }}" class="{{ 'on' if ep=='services' }}">Services</a>
+      <a href="{{ url_for('projects') }}" class="{{ 'on' if ep=='projects' }}">Projects</a>
+      <a href="{{ url_for('index') }}#why">Why Choose Us</a>
+      <a href="{{ url_for('contact') }}" class="{{ 'on' if ep=='contact' }}">Contact</a>
+      <a class="btn btn-gold btn-sm menu-cta" href="{{ url_for('quote_page') }}">Get a Quote</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+{% endblock %}
+
+{% block flash %}
+<div class="toasts" id="toasts" role="status" aria-live="polite">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}" data-auto>{{ msg }}</div>{% endfor %}
+</div>
+{% endblock %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+{% block footer %}
+<footer class="footer">
+  <div class="gold-line"></div>
+  <div class="wrap foot-grid">
+    <div>
+      <img src="{{ asset('images/pm3-logo.png') }}" alt="PM3" width="120" height="27" loading="lazy">
+      <p class="foot-name">{{ company.name_upper }}</p>
+      <p class="muted">Engineering <span class="sep">|</span> Infra <span class="sep">|</span> Wind Energy Works</p>
+      <p class="script">{{ company.tagline }}</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <ul class="links">
+        <li><a href="{{ url_for('about') }}">About Us</a></li>
+        <li><a href="{{ url_for('services') }}">Services</a></li>
+        <li><a href="{{ url_for('projects') }}">Projects</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        <li><a href="{{ url_for('quote_page') }}">Request a Quote</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Our Services</h4>
+      <ul class="links">
+        {% for s in nav_services %}<li><a href="{{ url_for('services') }}#{{ s.slug }}">{{ s.title }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <ul class="links contact-list">
+        <li><svg class="ic"><use href="#i-pin"/></svg><span>{{ company.address_lines | join(', ') }}</span></li>
+        {% for p in company.phones %}<li><svg class="ic"><use href="#i-phone"/></svg><a href="tel:+91{{ p }}">{{ p }}</a></li>{% endfor %}
+        <li><svg class="ic"><use href="#i-mail"/></svg><a href="mailto:{{ company.email }}">{{ company.email }}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-bar">
+    <span>© {{ year }} {{ company.legal_name }}. All rights reserved.</span>
+    <span>Udyam: {{ company.udyam }} &nbsp;|&nbsp; GST: {{ company.gst }}</span>
+    <a href="{{ url_for('admin_login') }}" class="admin-link">Admin</a>
+  </div>
+</footer>
+
+<a class="wa-float" href="{{ wa_link('Hello PM3 Constructions & Contractors, I would like to know more about your services.') }}" target="_blank" rel="noopener" aria-label="Chat with PM3 on WhatsApp">
+  <svg class="ic"><use href="#i-whatsapp"/></svg><span class="wa-tip">Chat on WhatsApp</span>
+</a>
+<button class="to-top" id="toTop" aria-label="Back to top"><svg class="ic"><use href="#i-up"/></svg></button>
+{% endblock %}
+
+<input type="hidden" id="csrf" value="{{ csrf_token() }}">
+<script src="{{ asset('js/script.js') }}" defer></script>
+</body>
+</html>

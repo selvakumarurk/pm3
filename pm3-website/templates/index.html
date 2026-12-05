@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ic, service_card, project_row, project_modal %}
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="hero-scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice">
+      <rect width="1440" height="760" fill="url(#skyg)"/>
+      <g stroke="#D4AF37" stroke-opacity=".07" stroke-width="1">{% for i in range(0, 1440, 80) %}<path d="M{{ i }} 0V760"/>{% endfor %}{% for j in range(0, 760, 80) %}<path d="M0 {{ j }}H1440"/>{% endfor %}</g>
+      {% for i in range(46) %}<circle class="star" cx="{{ (i*197 + 60) % 1440 }}" cy="{{ (i*83 + 20) % 380 }}" r="{{ 1 + (i % 3) * 0.5 }}" fill="#F5C451" style="animation-delay:{{ (i % 7) * 0.6 }}s"/>{% endfor %}
+      <circle class="sun" cx="1010" cy="330" r="330" fill="url(#glowg)"/>
+      <!-- far skyline -->
+      <g fill="#0a1626" stroke="#D4AF37" stroke-opacity=".25">{% for i in range(34) %}{% set h = 40 + ((i*53) % 90) %}<rect x="{{ i*44 }}" y="{{ 610 - h }}" width="{{ 30 + (i*7) % 16 }}" height="{{ h + 40 }}"/>{% endfor %}</g>
+      <g fill="#F5C451" opacity=".45">{% for i in range(60) %}<rect class="win" x="{{ (i*131) % 1420 + 6 }}" y="{{ 540 + (i*29) % 60 }}" width="4" height="6" style="animation-delay:{{ (i%9)*0.5 }}s"/>{% endfor %}</g>
+      <!-- turbines -->
+      <g transform="translate(1000 360) scale(1.5)"><use href="#turbine"/></g>
+      <g transform="translate(1230 435)"><use href="#turbine"/></g>
+      <g transform="translate(820 480) scale(.75)"><use href="#turbine"/></g>
+      <g transform="translate(1385 482) scale(.7)"><use href="#turbine"/></g>
+      <!-- tower crane -->
+      <g stroke="url(#gold)" stroke-width="3" fill="none" opacity=".95">
+        <path d="M1286 600V300M1304 600V300M1286 330l18 18M1304 330l-18 18M1286 360l18 18M1304 360l-18 18M1286 390l18 18M1304 390l-18 18M1286 420l18 18M1304 420l-18 18M1286 450l18 18M1304 450l-18 18M1286 480l18 18M1304 480l-18 18M1286 510l18 18M1304 510l-18 18M1286 540l18 18M1304 540l-18 18"/>
+        <path d="M1110 300H1420M1295 282V300M1295 276L1120 300M1295 276L1400 300" stroke-width="2.5"/>
+        <g class="cranehook"><path d="M1150 300V372" stroke-width="1.5"/><path d="M1142 372h16l-4 12h-8z" fill="#F5C451" stroke="none"/></g>
+        <rect x="1380" y="300" width="28" height="18" fill="#F5C451" stroke="none"/>
+      </g>
+      <!-- ground -->
+      <path d="M0 640 Q360 560 720 610 T1440 590 V760 H0Z" fill="#071120"/>
+      <path d="M0 640 Q360 560 720 610 T1440 590" fill="none" stroke="url(#gold)" stroke-width="3"/>
+      <path d="M0 662 Q360 582 720 632 T1440 612" fill="none" stroke="#F5C451" stroke-opacity=".35" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-in">
+    <span class="eyebrow rise" style="--d:100ms">Engineering <i>|</i> Infra <i>|</i> Wind Energy Works</span>
+    <h1 class="hero-title rise" style="--d:250ms"><span class="gold-text">PM3</span> <span class="ht-2">CONSTRUCTIONS<br>& CONTRACTORS</span></h1>
+    <p class="hero-sub rise" style="--d:450ms">“{{ company.hero_line }}”</p>
+    <div class="btn-row rise" style="--d:650ms">
+      <a href="{{ url_for('services') }}" class="btn btn-gold btn-lg">Explore Our Services {{ ic('arrow') }}</a>
+      <a href="{{ url_for('quote_page') }}" class="btn btn-ghost btn-lg">Request a Quote</a>
+    </div>
+    <ul class="hero-chips rise" style="--d:850ms">
+      <li>{{ ic('shield') }} Udyam Registered</li><li>{{ ic('award') }} GST Registered</li><li>{{ ic('pin') }} Tirunelveli, Tamil Nadu</li>
+    </ul>
+  </div>
+  <a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  {% for _ in range(2) %}<div>{% for _ in range(6) %}<span>QUALITY</span><i>◆</i><span>SAFETY</span><i>◆</i><span>COMMITMENT</span><i>◆</i>{% endfor %}</div>{% endfor %}
+</div></div>
+
+<!-- ============ FACTS ============ -->
+<section class="facts wrap">
+  <div class="fact reveal"><b data-count="{{ services|length }}">0</b><span>Service Divisions</span></div>
+  <div class="fact reveal" style="--d:100ms"><b data-count="3">0</b><span>Core Values</span></div>
+  <div class="fact reveal" style="--d:200ms"><b class="txt">Udyam</b><span>Registered Enterprise</span></div>
+  <div class="fact reveal" style="--d:300ms"><b class="txt">GST</b><span>Registered Business</span></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section" id="about">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="eyebrow">About PM3</span>
+      <h2>Building strong foundations with <span class="gold-text">trust</span></h2>
+      <p class="lead">PM3 Constructions & Contractors is a proprietorship led by {{ company.founder }}, based in Ukkirankottai, Tirunelveli District, Tamil Nadu. We work across wind energy, civil construction, electrical works and E&M services.</p>
+      <blockquote class="quote">We believe in building strong foundations through quality engineering, professional execution and customer trust.</blockquote>
+      <div class="btn-row"><a class="btn btn-gold" href="{{ url_for('about') }}">Know More About Us {{ ic('arrow') }}</a><a class="btn btn-ghost" href="{{ url_for('contact') }}">Contact Us</a></div>
+    </div>
+    <div class="glass md-card reveal" style="--d:150ms" data-tilt>
+      <div class="md-avatar" aria-hidden="true">MP</div>
+      <h3>{{ company.founder }}</h3>
+      <p class="gold">{{ company.founder_title }}</p>
+      <div class="values-row"><span>Quality</span><span>Safety</span><span>Commitment</span></div>
+      <p class="script">{{ company.tagline }}</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="section alt" id="services">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">What We Do</span><h2>Our <span class="gold-text">Services</span></h2><p class="lead">Four core divisions, one commitment: dependable work delivered with professionalism.</p></div>
+    <div class="grid-4">{% for s in services %}{{ service_card(s, loop.index0 * 100) }}{% endfor %}</div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section class="section" id="projects">
+  <div class="wrap sec-head reveal"><span class="eyebrow">Our Work</span><h2>Project <span class="gold-text">Showcase</span></h2></div>
+  {% if featured %}{{ project_row({'key':'featured','title':'Featured Projects','items':featured}) }}{% endif %}
+  <div class="wrap center reveal"><a class="btn btn-ghost" href="{{ url_for('projects') }}">View All Projects {{ ic('arrow') }}</a></div>
+</section>
+
+<!-- ============ WHY CHOOSE US ============ -->
+<section class="section alt" id="why">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Why PM3</span><h2>Why <span class="gold-text">Choose Us</span></h2></div>
+    <div class="grid-3">
+      {% for icon, t, d in [
+        ('award','Quality Work','Careful workmanship and attention to detail on every job, big or small.'),
+        ('shield','Safety First','Safe working practices to protect our people, your property and the public.'),
+        ('gear','Professional Engineering','Engineering-led planning and execution across civil, electrical and E&M works.'),
+        ('smile','Customer Satisfaction','Clear communication and a focus on delivering what you asked for.'),
+        ('flag','Commitment','We take responsibility for our promises and see work through to completion.'),
+        ('lock','Trust and Reliability','Honest dealing and dependable service – the foundation of every relationship.')] %}
+      <div class="card why reveal" style="--d:{{ loop.index0 * 80 }}ms" data-tilt><span class="why-ic">{{ ic(icon) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></div>
+      {% endfor %}
+    </div>
+    <p class="slogan reveal">“{{ company.tagline }}”</p>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+  <div class="wrap cta-in reveal">
+    <div><h2>Planning a project? Let’s talk.</h2><p>Tell us what you need and the PM3 team will review your enquiry and get back to you.</p></div>
+    <div class="btn-row">
+      <a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">Request a Quote</a>
+      <a class="btn btn-ghost btn-lg" href="tel:+91{{ company.phones[0] }}">{{ ic('phone') }} {{ company.phones[0] }}</a>
+      <a class="btn btn-wa btn-lg" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like a quote for a project.') }}">{{ ic('whatsapp') }} WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+{{ project_modal(projects_json) }}
+{% endblock %}
