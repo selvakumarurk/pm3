@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "index.py": {
+      "includeFiles": "pm3-website/**",
+      "excludeFiles": "pm3-website/_previous_draft/**"
+    }
+  }
+}

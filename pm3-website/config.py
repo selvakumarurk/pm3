@@ -5,10 +5,18 @@ loaded by your hosting platform).  Nothing secret is hard-coded here.
 """
 import os
 import secrets
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_DIR = BASE_DIR / "database"
+IS_VERCEL = bool(
+    os.environ.get("VERCEL")
+    or os.environ.get("VERCEL_ENV")
+    or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    or not os.access(BASE_DIR, os.W_OK)
+)
+_VERCEL_TMP = Path(tempfile.gettempdir()) / "pm3"
 
 
 def _env_bool(name, default=False):
@@ -20,6 +28,14 @@ def _load_secret_key():
     so that admin sessions survive restarts."""
     key = os.environ.get("SECRET_KEY")
     if key:
+        return key
+    if IS_VERCEL:
+        _VERCEL_TMP.mkdir(parents=True, exist_ok=True)
+        keyfile = _VERCEL_TMP / ".secret_key"
+        if keyfile.exists():
+            return keyfile.read_text().strip()
+        key = secrets.token_hex(32)
+        keyfile.write_text(key)
         return key
     DB_DIR.mkdir(exist_ok=True)
     keyfile = DB_DIR / ".secret_key"
@@ -90,12 +106,21 @@ ENQUIRY_STATUSES = ["New", "Pending", "Contacted", "Completed"]
 
 class Config:
     SECRET_KEY = _load_secret_key()
-    DATABASE = os.environ.get("DATABASE_PATH", str(DB_DIR / "pm3.db"))
+    DATABASE = os.environ.get(
+        "DATABASE_PATH",
+        str(_VERCEL_TMP / "pm3.db") if IS_VERCEL else str(DB_DIR / "pm3.db"),
+    )
 
     # Uploads ------------------------------------------------------------
-    PROJECT_UPLOAD_DIR = str(BASE_DIR / "static" / "uploads" / "projects")
+    PROJECT_UPLOAD_DIR = os.environ.get(
+        "PROJECT_UPLOAD_DIR",
+        str(_VERCEL_TMP / "uploads" / "projects") if IS_VERCEL else str(BASE_DIR / "static" / "uploads" / "projects"),
+    )
     # Customer documents are PRIVATE (not under /static) – only admins can fetch them.
-    QUOTE_DOC_DIR = os.environ.get("QUOTE_DOC_DIR", str(DB_DIR / "private_uploads"))
+    QUOTE_DOC_DIR = os.environ.get(
+        "QUOTE_DOC_DIR",
+        str(_VERCEL_TMP / "private_uploads") if IS_VERCEL else str(DB_DIR / "private_uploads"),
+    )
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024          # 16 MB per request
     IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif"}
     DOC_EXTENSIONS = {"pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "dwg", "zip"}
@@ -103,12 +128,12 @@ class Config:
     # Sessions / cookies -----------------------------------------------------
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = _env_bool("HTTPS_ONLY", False)   # set HTTPS_ONLY=1 in production
+    SESSION_COOKIE_SECURE = _env_bool("HTTPS_ONLY", IS_VERCEL)   # set HTTPS_ONLY=1 in production
     PERMANENT_SESSION_LIFETIME = 60 * 60 * 8                  # 8 hours
 
     # Public URL (used for canonical links / sitemap / emails) ---------------
     SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
-    BEHIND_PROXY = _env_bool("BEHIND_PROXY", False)
+    BEHIND_PROXY = _env_bool("BEHIND_PROXY", IS_VERCEL)
 
     # Admin bootstrap ----------------------------------------------------------
     ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")

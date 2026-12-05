@@ -380,8 +380,22 @@ def send_mail(to, subject, body, reply_to=None):
 # ==========================================================================
 # Project loading
 # ==========================================================================
+_DEFAULT_PROJECT_UPLOAD_DIR = (BASE_DIR / "static" / "uploads" / "projects").resolve()
+
+
 def img_url(filename):
-    return url_for("static", filename=f"uploads/projects/{filename}")
+    if Path(app.config["PROJECT_UPLOAD_DIR"]).resolve() == _DEFAULT_PROJECT_UPLOAD_DIR:
+        return url_for("static", filename=f"uploads/projects/{filename}")
+    return url_for("uploaded_project_image", filename=filename)
+
+
+@app.route("/uploads/projects/<path:filename>")
+def uploaded_project_image(filename):
+    safe_name = Path(filename).name
+    upload_dir = Path(app.config["PROJECT_UPLOAD_DIR"])
+    if (upload_dir / safe_name).is_file():
+        return send_from_directory(upload_dir, safe_name)
+    return send_from_directory(_DEFAULT_PROJECT_UPLOAD_DIR, safe_name)
 
 
 def load_projects(published_only=True):
