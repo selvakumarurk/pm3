@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import ic, scene, page_hero %}
-{% block title %}Our Services | Wind Energy, Civil, Electrical & E&M Works – PM3{% endblock %}
-{% block desc %}PM3 services: wind energy works, civil constructions, electrical works and E&M services in Tirunelveli, Tamil Nadu. Request a quote today.{% endblock %}
+{% block title %}{{ t('services.title') }}{% endblock %}
+{% block desc %}{{ t('services.desc') }}{% endblock %}
 {% block content %}
-{{ page_hero('Our Services', 'What We Do', 'Wind energy, civil, electrical and E&M works – delivered with quality, safety and commitment.') }}
+{{ page_hero(t('services.hero_eyebrow'), t('services.hero_title'), t('services.hero_lead')) }}
 
 <section class="section">
   <div class="wrap svc-list">
@@ -11,18 +11,18 @@
     <article class="svc-row reveal {{ 'flip' if loop.index is even }}" id="{{ s.slug }}">
       <div class="svc-art" data-tilt>{{ scene(s.icon) }}<span class="svc-badge big">{{ ic(s.icon) }}</span></div>
       <div class="svc-text">
-        <span class="eyebrow">Service {{ '%02d' % loop.index }}</span>
+        <span class="eyebrow">{{ t('services.label') }} {{ '%02d' % loop.index }}</span>
         <h2>{{ s.title }}</h2>
         <p class="lead">{{ s.short_desc }}</p>
         {% if s.long_desc %}<p>{{ s.long_desc }}</p>{% endif %}
         <ul class="ticks">{% for pt in s.points | lines %}<li>{{ ic('check') }}{{ pt }}</li>{% endfor %}</ul>
-        <div class="btn-row"><a class="btn btn-gold" href="{{ url_for('quote_page', service=s.slug) }}">Request a Quote {{ ic('arrow') }}</a>
-          <a class="btn btn-ghost" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like to know about your ' ~ s.title ~ '.') }}">{{ ic('whatsapp') }} Ask on WhatsApp</a></div>
+        <div class="btn-row"><a class="btn btn-gold" href="{{ url_for('quote_page', service=s.slug) }}">{{ t('home.request_quote') }} {{ ic('arrow') }}</a>
+          <a class="btn btn-ghost" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like to know about your ' ~ s.title ~ '.') }}">{{ ic('whatsapp') }} {{ t('services.ask_wa') }}</a></div>
       </div>
     </article>
     {% endfor %}
-    <p class="note reveal">The exact scope of work for each project is discussed and confirmed with the customer after the enquiry is reviewed.</p>
+    <p class="note reveal">{{ t('services.note') }}</p>
   </div>
 </section>
-<section class="cta"><div class="wrap cta-in reveal"><div><h2>Not sure which service you need?</h2><p>Describe your project and we will guide you.</p></div><div class="btn-row"><a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">Request a Quote</a></div></div></section>
+<section class="cta"><div class="wrap cta-in reveal"><div><h2>{{ t('services.cta_h2') }}</h2><p>{{ t('services.cta_p') }}</p></div><div class="btn-row"><a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">{{ t('home.request_quote') }}</a></div></div></section>
 {% endblock %}

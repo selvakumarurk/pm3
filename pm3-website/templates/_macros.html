@@ -10,8 +10,8 @@
     <p>{{ s.short_desc }}</p>
     <ul class="ticks">{% for pt in s.points | lines %}<li>{{ ic('check') }}{{ pt }}</li>{% endfor %}</ul>
     <div class="btn-row">
-      <a class="btn btn-ghost btn-sm" href="{{ url_for('services') }}#{{ s.slug }}">Learn More</a>
-      <a class="btn btn-gold btn-sm" href="{{ url_for('quote_page', service=s.slug) }}">Request a Quote</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('services') }}#{{ s.slug }}">{{ t('card.learn_more') }}</a>
+      <a class="btn btn-gold btn-sm" href="{{ url_for('quote_page', service=s.slug) }}">{{ t('home.request_quote') }}</a>
     </div>
   </div>
 </article>
@@ -19,18 +19,18 @@
 
 {% macro project_card(p) %}
 {% set sc = {'civil-constructions':'civil','wind-energy-works':'wind','electrical-works':'electrical','em-services':'em'}.get(p.category, 'civil') %}
-<article class="pcard" tabindex="0" data-project="{{ p.id }}" role="button" aria-label="View details of {{ p.title }}">
+<article class="pcard" tabindex="0" data-project="{{ p.id }}" role="button" aria-label="{{ p.title }}">
   <div class="pmedia">
     {% if p.cover %}<img src="{{ p.cover }}" alt="{{ p.title }}" loading="lazy" decoding="async">{% else %}{{ scene(sc) }}{% endif %}
-    {% if p.is_sample %}<span class="ribbon">SAMPLE CONTENT</span>{% endif %}
+    {% if p.is_sample %}<span class="ribbon">{{ t('card.sample_badge') }}</span>{% endif %}
     <span class="chip">{{ p.category_label }}</span>
   </div>
   <div class="pbody">
     <h4>{{ p.title }}</h4>
     <div class="ploc">{{ ic('pin') }}{{ p.location }}</div>
     <p>{{ p.short_desc }}</p>
-    <span class="pmeta"><i class="dot {{ p.status | lower }}"></i>{{ p.status }}</span>
-    <button type="button" class="btn btn-gold btn-sm" data-project="{{ p.id }}">View Details</button>
+    <span class="pmeta"><i class="dot {{ p.status | lower }}"></i>{{ p.status_label or p.status }}</span>
+    <button type="button" class="btn btn-gold btn-sm" data-project="{{ p.id }}">{{ t('card.view_details') }}</button>
   </div>
 </article>
 {% endmacro %}
@@ -49,16 +49,16 @@
 <script type="application/json" id="projects-data">{{ projects_json | tojson }}</script>
 <div class="modal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pm-title" hidden>
   <div class="modal-box">
-    <button class="modal-x" type="button" data-close aria-label="Close">{{ ic('x') }}</button>
+    <button class="modal-x" type="button" data-close aria-label="{{ t('modal.close') }}">{{ ic('x') }}</button>
     <div class="pm-gallery"><div class="pm-main" id="pm-main"></div><div class="pm-thumbs" id="pm-thumbs"></div></div>
     <div class="pm-info">
-      <span class="chip" id="pm-cat"></span> <span class="ribbon inline" id="pm-sample" hidden>SAMPLE CONTENT</span>
+      <span class="chip" id="pm-cat"></span> <span class="ribbon inline" id="pm-sample" hidden>{{ t('card.sample_badge') }}</span>
       <h3 id="pm-title"></h3>
       <div class="ploc" id="pm-loc"></div>
       <div class="pm-facts"><span id="pm-status"></span><span id="pm-date"></span></div>
       <p id="pm-short" class="lead"></p>
       <p id="pm-details" class="pre"></p>
-      <div class="btn-row"><a class="btn btn-gold" id="pm-quote" href="#">Request a Quote for Similar Work {{ ic('arrow') }}</a><a class="btn btn-ghost" id="pm-wa" target="_blank" rel="noopener" href="#">{{ ic('whatsapp') }} WhatsApp</a></div>
+      <div class="btn-row"><a class="btn btn-gold" id="pm-quote" href="#">{{ t('modal.quote_similar') }} {{ ic('arrow') }}</a><a class="btn btn-ghost" id="pm-wa" target="_blank" rel="noopener" href="#">{{ ic('whatsapp') }} {{ t('modal.whatsapp') }}</a></div>
     </div>
   </div>
 </div>

@@ -1,65 +1,65 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import ic, page_hero %}
-{% block title %}Request a Quote | PM3 Constructions & Contractors{% endblock %}
-{% block desc %}Request a quote from PM3 Constructions & Contractors for wind energy, civil, electrical or E&M works. Submit your project details online.{% endblock %}
+{% block title %}{{ t('quote.title') }}{% endblock %}
+{% block desc %}{{ t('quote.desc') }}{% endblock %}
 {% set errors = errors or {} %}
 {% block content %}
-{{ page_hero('Request a Quote', 'Tell Us About Your Project', 'Fill in the details below. Our team will review your enquiry and contact you.') }}
+{{ page_hero(t('quote.hero_eyebrow'), t('quote.hero_title'), t('quote.hero_lead')) }}
 <section class="section">
   <div class="wrap quote-grid">
     <form class="glass form big" id="quoteForm" action="{{ url_for('quote_page') }}" method="post" enctype="multipart/form-data" novalidate data-ajax>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="two">
-        <div class="field {{ 'bad' if errors.name }}"><label for="q-name">Customer Name *</label><input id="q-name" name="name" required maxlength="80" autocomplete="name" value="{{ values.get('name','') }}"><small class="err">{{ errors.name }}</small></div>
-        <div class="field {{ 'bad' if errors.phone }}"><label for="q-phone">Mobile Number *</label><input id="q-phone" name="phone" type="tel" inputmode="numeric" maxlength="15" required autocomplete="tel" placeholder="10-digit mobile number" value="{{ values.get('phone','') }}"><small class="err">{{ errors.phone }}</small></div>
+        <div class="field {{ 'bad' if errors.name }}"><label for="q-name">{{ t('quote.f_name') }}</label><input id="q-name" name="name" required maxlength="80" autocomplete="name" value="{{ values.get('name','') }}"><small class="err">{{ errors.name }}</small></div>
+        <div class="field {{ 'bad' if errors.phone }}"><label for="q-phone">{{ t('quote.f_phone') }}</label><input id="q-phone" name="phone" type="tel" inputmode="numeric" maxlength="15" required autocomplete="tel" placeholder="{{ t('quote.f_phone_ph') }}" value="{{ values.get('phone','') }}"><small class="err">{{ errors.phone }}</small></div>
       </div>
       <div class="two">
-        <div class="field {{ 'bad' if errors.email }}"><label for="q-email">Email Address</label><input id="q-email" name="email" type="email" maxlength="120" autocomplete="email" value="{{ values.get('email','') }}"><small class="err">{{ errors.email }}</small></div>
-        <div class="field {{ 'bad' if errors.service }}"><label for="q-service">Service Required *</label>
+        <div class="field {{ 'bad' if errors.email }}"><label for="q-email">{{ t('quote.f_email') }}</label><input id="q-email" name="email" type="email" maxlength="120" autocomplete="email" value="{{ values.get('email','') }}"><small class="err">{{ errors.email }}</small></div>
+        <div class="field {{ 'bad' if errors.service }}"><label for="q-service">{{ t('quote.f_service') }}</label>
           <select id="q-service" name="service" required>
-            <option value="">Select a service…</option>
+            <option value="">{{ t('quote.f_service_sel') }}</option>
             {% set sel = values.get('service') or preselect %}
             {% for s in services %}<option value="{{ s.slug }}" {{ 'selected' if sel == s.slug }}>{{ s.title }}</option>{% endfor %}
-            <option value="other" {{ 'selected' if sel == 'other' }}>Other / Not sure</option>
+            <option value="other" {{ 'selected' if sel == 'other' }}>{{ t('quote.f_service_other') }}</option>
           </select><small class="err">{{ errors.service }}</small></div>
       </div>
       <div class="two">
-        <div class="field {{ 'bad' if errors.location }}"><label for="q-loc">Project Location *</label><input id="q-loc" name="location" required maxlength="160" placeholder="Village / town, district" value="{{ values.get('location','') }}"><small class="err">{{ errors.location }}</small></div>
-        <div class="field {{ 'bad' if errors.project_type }}"><label for="q-type">Project Type *</label>
-          <select id="q-type" name="project_type" required><option value="">Select project type…</option>
-            {% for t in project_types %}<option {{ 'selected' if values.get('project_type') == t }}>{{ t }}</option>{% endfor %}</select><small class="err">{{ errors.project_type }}</small></div>
+        <div class="field {{ 'bad' if errors.location }}"><label for="q-loc">{{ t('quote.f_loc') }}</label><input id="q-loc" name="location" required maxlength="160" placeholder="{{ t('quote.f_loc_ph') }}" value="{{ values.get('location','') }}"><small class="err">{{ errors.location }}</small></div>
+        <div class="field {{ 'bad' if errors.project_type }}"><label for="q-type">{{ t('quote.f_type') }}</label>
+          <select id="q-type" name="project_type" required><option value="">{{ t('quote.f_type_sel') }}</option>
+            {% for val, lbl in project_types %}<option value="{{ val }}" {{ 'selected' if values.get('project_type') == val }}>{{ lbl }}</option>{% endfor %}</select><small class="err">{{ errors.project_type }}</small></div>
       </div>
-      <div class="field {{ 'bad' if errors.description }}"><label for="q-desc">Project Description *</label><textarea id="q-desc" name="description" rows="5" required maxlength="3000" placeholder="Describe the work you need, site details, timeline, etc.">{{ values.get('description','') }}</textarea><small class="err">{{ errors.description }}</small></div>
+      <div class="field {{ 'bad' if errors.description }}"><label for="q-desc">{{ t('quote.f_desc') }}</label><textarea id="q-desc" name="description" rows="5" required maxlength="3000" placeholder="{{ t('quote.f_desc_ph') }}">{{ values.get('description','') }}</textarea><small class="err">{{ errors.description }}</small></div>
       <div class="two">
-        <div class="field"><label for="q-budget">Estimated Budget <em>(optional)</em></label>
-          <select id="q-budget" name="budget"><option value="">Select a range…</option>{% for b in budgets %}<option {{ 'selected' if values.get('budget') == b }}>{{ b }}</option>{% endfor %}</select></div>
-        <div class="field {{ 'bad' if errors.contact_method }}"><label>Preferred Contact Method *</label>
-          <div class="pills">{% for m in methods %}<label class="pill"><input type="radio" name="contact_method" value="{{ m }}" required {{ 'checked' if (values.get('contact_method') or 'Phone Call') == m }}><span>{{ m }}</span></label>{% endfor %}</div><small class="err">{{ errors.contact_method }}</small></div>
+        <div class="field"><label for="q-budget">{{ t('quote.f_budget') }} <em>{{ t('quote.f_optional') }}</em></label>
+          <select id="q-budget" name="budget"><option value="">{{ t('quote.f_budget_sel') }}</option>{% for val, lbl in budgets %}<option value="{{ val }}" {{ 'selected' if values.get('budget') == val }}>{{ lbl }}</option>{% endfor %}</select></div>
+        <div class="field {{ 'bad' if errors.contact_method }}"><label>{{ t('quote.f_method') }}</label>
+          <div class="pills">{% for val, lbl in methods %}<label class="pill"><input type="radio" name="contact_method" value="{{ val }}" required {{ 'checked' if (values.get('contact_method') or 'Phone Call') == val }}><span>{{ lbl }}</span></label>{% endfor %}</div><small class="err">{{ errors.contact_method }}</small></div>
       </div>
-      <div class="field {{ 'bad' if errors.document }}"><label for="q-doc">Upload Project Documents <em>(optional)</em></label>
-        <label class="drop" for="q-doc">{{ ic('upload') }}<span id="dropText">Choose a file – PDF, image, Word, Excel, DWG or ZIP (max 16 MB)</span></label>
+      <div class="field {{ 'bad' if errors.document }}"><label for="q-doc">{{ t('quote.f_doc') }} <em>{{ t('quote.f_optional') }}</em></label>
+        <label class="drop" for="q-doc">{{ ic('upload') }}<span id="dropText">{{ t('quote.f_doc_drop') }}</span></label>
         <input id="q-doc" name="document" type="file" class="sr" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.dwg,.zip"><small class="err">{{ errors.document }}</small></div>
-      <button class="btn btn-gold btn-lg block" type="submit"><span class="lbl">REQUEST A QUOTE</span><span class="spin-ring"></span></button>
-      <p class="form-note">{{ ic('lock') }} Your details are used only to respond to your enquiry.</p>
+      <button class="btn btn-gold btn-lg block" type="submit"><span class="lbl">{{ t('quote.f_submit') }}</span><span class="spin-ring"></span></button>
+      <p class="form-note">{{ ic('lock') }} {{ t('quote.f_note') }}</p>
     </form>
 
     <aside class="side reveal">
-      <div class="glass side-card"><h3>Prefer to talk?</h3>
+      <div class="glass side-card"><h3>{{ t('quote.side_talk') }}</h3>
         <a class="btn btn-ghost block" href="tel:+91{{ company.phones[0] }}">{{ ic('phone') }} {{ company.phones[0] }}</a>
         <a class="btn btn-ghost block" href="tel:+91{{ company.phones[1] }}">{{ ic('phone') }} {{ company.phones[1] }}</a>
-        <a class="btn btn-wa block" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like a quote for a project.') }}">{{ ic('whatsapp') }} WhatsApp Us</a></div>
-      <div class="glass side-card"><h3>What happens next?</h3>
-        <ol class="steps"><li>You submit the form and receive an enquiry ID.</li><li>The PM3 team reviews your requirement.</li><li>We contact you by your preferred method.</li></ol></div>
+        <a class="btn btn-wa block" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like a quote for a project.') }}">{{ ic('whatsapp') }} {{ t('quote.side_wa') }}</a></div>
+      <div class="glass side-card"><h3>{{ t('quote.side_next') }}</h3>
+        <ol class="steps"><li>{{ t('quote.step_1') }}</li><li>{{ t('quote.step_2') }}</li><li>{{ t('quote.step_3') }}</li></ol></div>
     </aside>
 
     <div class="glass success" id="quoteSuccess" hidden>
       <div class="tick"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>
-      <h2>Enquiry Submitted!</h2>
-      <p>Thank you, <b id="sName"></b>. Your enquiry has been received.</p>
-      <div class="eid"><span>Your Enquiry ID</span><b id="sId"></b></div>
-      <p class="muted">Our team will contact you by <b id="sMethod"></b>. Please keep this ID for reference.</p>
-      <div class="btn-row center-row"><a class="btn btn-wa" id="sWa" target="_blank" rel="noopener" href="#">{{ ic('whatsapp') }} Share ID on WhatsApp</a><a class="btn btn-ghost" href="{{ url_for('index') }}">Back to Home</a></div>
+      <h2>{{ t('quote.ok_title') }}</h2>
+      <p>{{ t('quote.ok_thanks') }} <b id="sName"></b>. {{ t('quote.ok_received') }}</p>
+      <div class="eid"><span>{{ t('quote.ok_id') }}</span><b id="sId"></b></div>
+      <p class="muted">{{ t('quote.ok_contact_pre') }}<b id="sMethod"></b>{{ t('quote.ok_contact_post') }}</p>
+      <div class="btn-row center-row"><a class="btn btn-wa" id="sWa" target="_blank" rel="noopener" href="#">{{ ic('whatsapp') }} {{ t('quote.ok_share_wa') }}</a><a class="btn btn-ghost" href="{{ url_for('index') }}">{{ t('quote.ok_home') }}</a></div>
     </div>
   </div>
 </section>

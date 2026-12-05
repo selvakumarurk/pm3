@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import ic, page_hero %}
-{% block title %}About Us | PM3 Constructions & Contractors, Tirunelveli{% endblock %}
-{% block desc %}Learn about PM3 Constructions & Contractors – a proprietorship led by Mrs. Mala Paramasivan, serving wind energy, civil, electrical and E&M works from Ukkirankottai, Tirunelveli.{% endblock %}
+{% block title %}{{ t('about.title') }}{% endblock %}
+{% block desc %}{{ t('about.desc') }}{% endblock %}
 {% block content %}
-{{ page_hero('About Us', 'Who We Are', 'A Tirunelveli-based engineering and contracting business built on quality, safety and commitment.') }}
+{{ page_hero(t('about.hero_eyebrow'), t('about.hero_title'), t('about.hero_lead')) }}
 
 <section class="section">
   <div class="wrap split">
     <div class="reveal">
-      <span class="eyebrow">Company Introduction</span>
-      <h2>PM3 <span class="gold-text">Constructions & Contractors</span></h2>
-      <p>PM3 Constructions & Contractors (registered as <b>{{ company.legal_name }}</b>) is a proprietorship firm located at Ukkirankottai, Manur Taluk, Tirunelveli District, Tamil Nadu. The company works in <b>engineering, infrastructure and wind energy works</b>, offering wind energy works, civil constructions, electrical works and E&M services.</p>
-      <p>Every project is approached with the same three values: <b>Quality, Safety and Commitment</b>.</p>
-      <blockquote class="quote">We believe in building strong foundations through quality engineering, professional execution and customer trust.</blockquote>
+      <span class="eyebrow">{{ t('about.intro_eyebrow') }}</span>
+      <h2>PM3 <span class="gold-text">{{ t('site.brand_sub1') }} {{ t('site.brand_sub2') }}</span></h2>
+      <p>{{ t('about.intro_p1_pre') }}<b>{{ company.legal_name }}</b>{{ t('about.intro_p1_mid') }}<b>{{ t('about.intro_p1_bold') }}</b>{{ t('about.intro_p1_post') }}</p>
+      <p>{{ t('about.intro_p2_pre') }}<b>{{ t('about.intro_p2_bold') }}</b>.</p>
+      <blockquote class="quote">{{ t('home.about_quote') }}</blockquote>
     </div>
     <div class="glass md-card reveal" style="--d:150ms" data-tilt>
       <div class="md-avatar" aria-hidden="true">MP</div>
-      <h3>{{ company.founder }}</h3>
-      <p class="gold">{{ company.founder_title }}</p>
-      <p class="muted">Founder of PM3 Constructions & Contractors, leading the company with a focus on trust and dependable delivery.</p>
+      <h3>{{ t('site.founder_name') }}</h3>
+      <p class="gold">{{ t('site.founder_title') }}</p>
+      <p class="muted">{{ t('about.md_bio') }}</p>
       <ul class="mini-links"><li>{{ ic('phone') }}<a href="tel:+91{{ company.phones[0] }}">{{ company.phones[0] }}</a> / <a href="tel:+91{{ company.phones[1] }}">{{ company.phones[1] }}</a></li><li>{{ ic('mail') }}<a href="mailto:{{ company.email }}">{{ company.email }}</a></li></ul>
     </div>
   </div>
@@ -26,39 +26,39 @@
 
 <section class="section alt">
   <div class="wrap grid-2">
-    <div class="card vm reveal" data-tilt><span class="why-ic">{{ ic('eye') }}</span><h3>Our Vision</h3><p>To be a trusted name in engineering, infrastructure and wind energy works – known for quality, safety and commitment in everything we build.</p></div>
-    <div class="card vm reveal" style="--d:120ms" data-tilt><span class="why-ic">{{ ic('flag') }}</span><h3>Our Mission</h3><p>To deliver every project with professional execution, safe working practices and honest communication, so that customers can rely on PM3 with confidence.</p></div>
+    <div class="card vm reveal" data-tilt><span class="why-ic">{{ ic('eye') }}</span><h3>{{ t('about.vision_h3') }}</h3><p>{{ t('about.vision_p') }}</p></div>
+    <div class="card vm reveal" style="--d:120ms" data-tilt><span class="why-ic">{{ ic('flag') }}</span><h3>{{ t('about.mission_h3') }}</h3><p>{{ t('about.mission_p') }}</p></div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Our Values</span><h2>Quality <i class="gold">|</i> Safety <i class="gold">|</i> Commitment</h2></div>
+    <div class="sec-head reveal"><span class="eyebrow">{{ t('about.values_eyebrow') }}</span><h2>{{ t('val.quality') }} <i class="gold">|</i> {{ t('val.safety') }} <i class="gold">|</i> {{ t('val.commitment') }}</h2></div>
     <div class="grid-3">
-      <div class="card why reveal" data-tilt><span class="why-ic">{{ ic('award') }}</span><h3>Quality</h3><p>Quality engineering and careful workmanship are the starting point of every project.</p></div>
-      <div class="card why reveal" style="--d:100ms" data-tilt><span class="why-ic">{{ ic('shield') }}</span><h3>Safety</h3><p>Safe sites and safe practices protect our people, our clients and the community.</p></div>
-      <div class="card why reveal" style="--d:200ms" data-tilt><span class="why-ic">{{ ic('flag') }}</span><h3>Commitment</h3><p>We stand by our word and see each project through to completion.</p></div>
+      <div class="card why reveal" data-tilt><span class="why-ic">{{ ic('award') }}</span><h3>{{ t('val.quality') }}</h3><p>{{ t('about.val_q_p') }}</p></div>
+      <div class="card why reveal" style="--d:100ms" data-tilt><span class="why-ic">{{ ic('shield') }}</span><h3>{{ t('val.safety') }}</h3><p>{{ t('about.val_s_p') }}</p></div>
+      <div class="card why reveal" style="--d:200ms" data-tilt><span class="why-ic">{{ ic('flag') }}</span><h3>{{ t('val.commitment') }}</h3><p>{{ t('about.val_c_p') }}</p></div>
     </div>
   </div>
 </section>
 
 <section class="section alt">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Business Registration</span><h2>Registered & <span class="gold-text">Verifiable</span></h2></div>
+    <div class="sec-head reveal"><span class="eyebrow">{{ t('about.reg_eyebrow') }}</span><h2>{{ t('about.reg_h2_pre') }}<span class="gold-text">{{ t('about.reg_h2_gold') }}</span></h2></div>
     <div class="reg-table glass reveal">
       <dl>
-        <div><dt>Legal Trade Name</dt><dd>{{ company.legal_name }}</dd></div>
-        <div><dt>Business Type</dt><dd>{{ company.business_type }}</dd></div>
-        <div><dt>Founder / Managing Director</dt><dd>{{ company.founder }}</dd></div>
-        <div><dt>Udyam Registration No.</dt><dd>{{ company.udyam }}</dd></div>
-        <div><dt>Enterprise Classification</dt><dd>{{ company.udyam_class }} (Udyam registered {{ company.udyam_date }})</dd></div>
-        <div><dt>Business Commenced</dt><dd>{{ company.commenced }}</dd></div>
-        <div><dt>GST Registration No.</dt><dd>{{ company.gst }}</dd></div>
-        <div><dt>Registered Address</dt><dd>{{ company.address_oneline }}</dd></div>
+        <div><dt>{{ t('about.reg_legal') }}</dt><dd>{{ company.legal_name }}</dd></div>
+        <div><dt>{{ t('about.reg_type') }}</dt><dd>{{ t('site.business_type') }}</dd></div>
+        <div><dt>{{ t('about.reg_founder') }}</dt><dd>{{ t('site.founder_name') }}</dd></div>
+        <div><dt>{{ t('about.reg_udyam') }}</dt><dd>{{ company.udyam }}</dd></div>
+        <div><dt>{{ t('about.reg_class') }}</dt><dd>{{ t('about.reg_class_val') }}</dd></div>
+        <div><dt>{{ t('about.reg_commenced') }}</dt><dd>{{ t('about.reg_commenced_val') }}</dd></div>
+        <div><dt>{{ t('about.reg_gst') }}</dt><dd>{{ company.gst }}</dd></div>
+        <div><dt>{{ t('about.reg_addr') }}</dt><dd>{{ t('site.address_oneline') }}</dd></div>
       </dl>
     </div>
   </div>
 </section>
 
-<section class="cta"><div class="wrap cta-in reveal"><div><h2>Work with PM3</h2><p>{{ company.tagline }}</p></div><div class="btn-row"><a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">Request a Quote</a><a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">Contact Us</a></div></div></section>
+<section class="cta"><div class="wrap cta-in reveal"><div><h2>{{ t('about.cta_h2') }}</h2><p>{{ t('site.tagline') }}</p></div><div class="btn-row"><a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">{{ t('home.request_quote') }}</a><a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">{{ t('home.contact_us') }}</a></div></div></section>
 {% endblock %}

@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import ic, page_hero %}
-{% block title %}Enquiry Submitted | PM3 Constructions & Contractors{% endblock %}
+{% block title %}{{ t('quote.success_page_title') }}{% endblock %}
 {% block content %}
 <section class="section"><div class="wrap narrow">
   <div class="glass success">
     <div class="tick"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>
-    <h2>Enquiry Submitted!</h2>
-    <p>Thank you, <b>{{ enq.name }}</b>. Your enquiry has been received.</p>
-    <div class="eid"><span>Your Enquiry ID</span><b>{{ enq.enquiry_id }}</b></div>
-    <p class="muted">Our team will contact you by <b>{{ enq.contact_method | lower }}</b>. Please keep this ID for reference.</p>
-    <div class="btn-row center-row"><a class="btn btn-wa" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I submitted a quote enquiry. My enquiry ID is ' ~ enq.enquiry_id ~ '.') }}">{{ ic('whatsapp') }} Share ID on WhatsApp</a><a class="btn btn-ghost" href="{{ url_for('index') }}">Back to Home</a></div>
+    <h2>{{ t('quote.ok_title') }}</h2>
+    <p>{{ t('quote.ok_thanks') }} <b>{{ enq.name }}</b>. {{ t('quote.ok_received') }}</p>
+    <div class="eid"><span>{{ t('quote.ok_id') }}</span><b>{{ enq.enquiry_id }}</b></div>
+    <p class="muted">{{ t('quote.ok_contact_pre') }}<b>{{ enq.contact_method_label }}</b>{{ t('quote.ok_contact_post') }}</p>
+    <div class="btn-row center-row"><a class="btn btn-wa" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I submitted a quote enquiry. My enquiry ID is ' ~ enq.enquiry_id ~ '.') }}">{{ ic('whatsapp') }} {{ t('quote.ok_share_wa') }}</a><a class="btn btn-ghost" href="{{ url_for('index') }}">{{ t('quote.ok_home') }}</a></div>
   </div>
 </div></section>
 {% endblock %}

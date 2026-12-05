@@ -5,6 +5,26 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var csrf = ($('#csrf') || {}).value || '';
+  var isTa = (document.documentElement.lang || 'en').toLowerCase().indexOf('ta') === 0;
+  var TA = {
+    status: 'நிலை: ',
+    completed: 'நிறைவு: ',
+    photo: 'புகைப்படம் ',
+    filesSelected: ' கோப்புகள் தேர்ந்தெடுக்கப்பட்டன',
+    required: 'இந்தப் புலம் கட்டாயமானது.',
+    phone: 'சரியான 10 இலக்க இந்திய கைபேசி எண்ணை உள்ளிடவும்.',
+    email: 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+    descMin: 'உங்கள் தேவையை விவரிக்கவும் (குறைந்தது 15 எழுத்துகள்).',
+    msgMin: 'குறைந்தது 10 எழுத்துகளில் ஒரு சிறிய செய்தியை எழுதவும்.',
+    emailMethod: 'தயவுசெய்து உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும் (தொடர்பு முறையாக மின்னஞ்சலைத் தேர்ந்தெடுத்துள்ளீர்கள்).',
+    phoneOrEmail: 'பதிலளிக்க கைபேசி எண் அல்லது மின்னஞ்சலை உள்ளிடவும்.',
+    fileLarge: 'கோப்பு 16 MB-ஐ விட பெரியதாக உள்ளது.',
+    fixFields: 'குறிப்பிடப்பட்ட புலங்களைச் சரி செய்யவும்.',
+    unexpected: 'எதிர்பாராத சர்வர் பதில் (',
+    genericErr: 'ஏதோ தவறு ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.',
+    networkErr: 'இணையப் பிழை. உங்கள் இணைப்பைச் சரிபார்க்கவும் அல்லது எங்களை நேரடியாக அழைக்கவும்.'
+  };
+  function L(k, en) { return isTa && TA[k] ? TA[k] : en; }
 
   function el(tag, attrs, text) {
     var n = document.createElement(tag);
@@ -128,14 +148,14 @@
       $('#pm-title').textContent = p.title; $('#pm-cat').textContent = p.category_label;
       $('#pm-loc').textContent = ''; var l = $('#pm-loc');
       var ico = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); ico.setAttribute('class', 'ic'); u.setAttribute('href', '#i-pin'); ico.appendChild(u); l.appendChild(ico); l.appendChild(document.createTextNode(p.location));
-      $('#pm-status').textContent = 'Status: ' + p.status; $('#pm-date').textContent = p.completed_on ? 'Completed: ' + p.completed_on : '';
+      $('#pm-status').textContent = L('status', 'Status: ') + p.status; $('#pm-date').textContent = p.completed_on ? L('completed', 'Completed: ') + p.completed_on : '';
       $('#pm-short').textContent = p.short_desc; $('#pm-details').textContent = p.details;
       $('#pm-sample').hidden = !p.is_sample;
       $('#pm-quote').setAttribute('href', '/quote?service=' + encodeURIComponent(p.category));
       var wa = $('.wa-float'); if (wa) $('#pm-wa').setAttribute('href', wa.getAttribute('href').split('?')[0] + '?text=' + encodeURIComponent('Hello PM3, I saw the project "' + p.title + '" on your website and would like to discuss a similar project.'));
       var th = $('#pm-thumbs'); th.textContent = '';
       if (p.images && p.images.length > 1) p.images.forEach(function (im, i) {
-        var b = el('button', { type: 'button', 'aria-label': 'Photo ' + (i + 1) }); b.appendChild(el('img', { src: im.url, alt: '' }));
+        var b = el('button', { type: 'button', 'aria-label': L('photo', 'Photo ') + (i + 1) }); b.appendChild(el('img', { src: im.url, alt: '' }));
         b.addEventListener('click', function () { showMain(p, i); }); th.appendChild(b);
       });
       showMain(p, 0); openModal(pmodal);
@@ -153,7 +173,7 @@
     inp.addEventListener('change', function () {
       var lab = $('label.drop[for="' + inp.id + '"]'); if (!lab) return;
       var span = $('span', lab), n = inp.files.length;
-      span.textContent = n === 0 ? span.dataset.orig || span.textContent : (n === 1 ? inp.files[0].name : n + ' files selected');
+      span.textContent = n === 0 ? span.dataset.orig || span.textContent : (n === 1 ? inp.files[0].name : n + L('filesSelected', ' files selected'));
       lab.classList.toggle('has', n > 0);
     });
   });
@@ -173,22 +193,22 @@
       var inp = $('input:not([type=radio]):not([type=file]), select, textarea', f), msg = '';
       if (!inp) return;
       var v = (inp.value || '').trim();
-      if (inp.required && !v) msg = 'This field is required.';
-      else if (inp.name === 'phone' && v && !normPhone(v)) msg = 'Enter a valid 10-digit Indian mobile number.';
-      else if (inp.type === 'email' && v && !EMAIL.test(v)) msg = 'Enter a valid email address.';
-      else if (inp.name === 'description' && v.length < 15) msg = 'Please describe your requirement (at least 15 characters).';
-      else if (inp.name === 'message' && v.length < 10) msg = 'Please write a short message (at least 10 characters).';
+      if (inp.required && !v) msg = L('required', 'This field is required.');
+      else if (inp.name === 'phone' && v && !normPhone(v)) msg = L('phone', 'Enter a valid 10-digit Indian mobile number.');
+      else if (inp.type === 'email' && v && !EMAIL.test(v)) msg = L('email', 'Enter a valid email address.');
+      else if (inp.name === 'description' && v.length < 15) msg = L('descMin', 'Please describe your requirement (at least 15 characters).');
+      else if (inp.name === 'message' && v.length < 10) msg = L('msgMin', 'Please write a short message (at least 10 characters).');
       setError(f, msg); if (msg) { ok = false; first = first || inp; }
     });
     var m = form.elements.contact_method;
     if (m && form.elements.email && m.value === 'Email' && !form.elements.email.value.trim()) {
-      setError(form.elements.email.closest('.field'), 'Please enter your email (you chose Email as the contact method).'); ok = false; first = first || form.elements.email;
+      setError(form.elements.email.closest('.field'), L('emailMethod', 'Please enter your email (you chose Email as the contact method).')); ok = false; first = first || form.elements.email;
     }
     if (form.id === 'contactForm' && !form.elements.phone.value.trim() && !form.elements.email.value.trim()) {
-      setError(form.elements.phone.closest('.field'), 'Enter a mobile number or an email so we can reply.'); ok = false; first = first || form.elements.phone;
+      setError(form.elements.phone.closest('.field'), L('phoneOrEmail', 'Enter a mobile number or an email so we can reply.')); ok = false; first = first || form.elements.phone;
     }
     var doc = form.elements.document;
-    if (doc && doc.files.length && doc.files[0].size > 16 * 1024 * 1024) { setError(doc.closest('.field'), 'File is larger than 16 MB.'); ok = false; }
+    if (doc && doc.files.length && doc.files[0].size > 16 * 1024 * 1024) { setError(doc.closest('.field'), L('fileLarge', 'File is larger than 16 MB.')); ok = false; }
     if (first) first.focus();
     return ok;
   }
@@ -197,25 +217,25 @@
     $$('input, select, textarea', form).forEach(function (i) { i.addEventListener('input', function () { setError(i.closest('.field'), ''); }); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!validate(form)) { toast('Please correct the highlighted fields.', 'error'); return; }
+      if (!validate(form)) { toast(L('fixFields', 'Please correct the highlighted fields.'), 'error'); return; }
       var btn = $('button[type=submit]', form); btn.classList.add('loading');
       fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': csrf }, credentials: 'same-origin' })
-        .then(function (r) { return r.json().catch(function () { return { ok: false, message: 'Unexpected server response (' + r.status + ').' }; }); })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, message: L('unexpected', 'Unexpected server response (') + r.status + ').' }; }); })
         .then(function (d) {
           btn.classList.remove('loading');
           if (d.ok) {
             if (form.id === 'quoteForm') {
-              $('#sName').textContent = d.name || ''; $('#sId').textContent = d.enquiry_id; $('#sMethod').textContent = (d.method || 'phone').toLowerCase();
+              $('#sName').textContent = d.name || ''; $('#sId').textContent = d.enquiry_id; $('#sMethod').textContent = d.method || '';
               $('#sWa').setAttribute('href', d.whatsapp || '#');
               var s = $('#quoteSuccess'); form.hidden = true; var side = $('.side'); if (side) side.hidden = true; s.hidden = false;
               s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
             } else { form.reset(); toast(d.message, 'success'); }
           } else {
             if (d.errors) Object.keys(d.errors).forEach(function (k) { var i = form.elements[k]; if (i) setError((i.length && i[0] ? i[0] : i).closest('.field'), d.errors[k]); });
-            toast(d.message || 'Something went wrong. Please try again.', 'error');
+            toast(d.message || L('genericErr', 'Something went wrong. Please try again.'), 'error');
           }
         })
-        .catch(function () { btn.classList.remove('loading'); toast('Network error. Please check your connection or call us directly.', 'error'); });
+        .catch(function () { btn.classList.remove('loading'); toast(L('networkErr', 'Network error. Please check your connection or call us directly.'), 'error'); });
     });
   });
 

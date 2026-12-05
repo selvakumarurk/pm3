@@ -33,48 +33,48 @@
   </div>
   <div class="hero-shade"></div>
   <div class="wrap hero-in">
-    <span class="eyebrow rise" style="--d:100ms">Engineering <i>|</i> Infra <i>|</i> Wind Energy Works</span>
-    <h1 class="hero-title rise" style="--d:250ms"><span class="gold-text">PM3</span> <span class="ht-2">CONSTRUCTIONS<br>& CONTRACTORS</span></h1>
-    <p class="hero-sub rise" style="--d:450ms">“{{ company.hero_line }}”</p>
+    <span class="eyebrow rise" style="--d:100ms">{{ t('home.hero_eyebrow_1') }} <i>|</i> {{ t('home.hero_eyebrow_2') }} <i>|</i> {{ t('home.hero_eyebrow_3') }}</span>
+    <h1 class="hero-title rise" style="--d:250ms"><span class="gold-text">{{ t('home.hero_name_1') }}</span> <span class="ht-2">{{ t('home.hero_name_2') }}<br>{{ t('home.hero_name_3') }}</span></h1>
+    <p class="hero-sub rise" style="--d:450ms">“{{ t('site.hero_line') }}”</p>
     <div class="btn-row rise" style="--d:650ms">
-      <a href="{{ url_for('services') }}" class="btn btn-gold btn-lg">Explore Our Services {{ ic('arrow') }}</a>
-      <a href="{{ url_for('quote_page') }}" class="btn btn-ghost btn-lg">Request a Quote</a>
+      <a href="{{ url_for('services') }}" class="btn btn-gold btn-lg">{{ t('home.explore_services') }} {{ ic('arrow') }}</a>
+      <a href="{{ url_for('quote_page') }}" class="btn btn-ghost btn-lg">{{ t('home.request_quote') }}</a>
     </div>
     <ul class="hero-chips rise" style="--d:850ms">
-      <li>{{ ic('shield') }} Udyam Registered</li><li>{{ ic('award') }} GST Registered</li><li>{{ ic('pin') }} Tirunelveli, Tamil Nadu</li>
+      <li>{{ ic('shield') }} {{ t('home.chip_udyam') }}</li><li>{{ ic('award') }} {{ t('home.chip_gst') }}</li><li>{{ ic('pin') }} {{ t('home.chip_loc') }}</li>
     </ul>
   </div>
-  <a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+  <a href="#about" class="scroll-cue" aria-label="{{ t('home.scroll_down') }}"><span></span></a>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee-track">
-  {% for _ in range(2) %}<div>{% for _ in range(6) %}<span>QUALITY</span><i>◆</i><span>SAFETY</span><i>◆</i><span>COMMITMENT</span><i>◆</i>{% endfor %}</div>{% endfor %}
+  {% for _ in range(2) %}<div>{% for _ in range(6) %}<span>{{ t('val.quality') | upper }}</span><i>◆</i><span>{{ t('val.safety') | upper }}</span><i>◆</i><span>{{ t('val.commitment') | upper }}</span><i>◆</i>{% endfor %}</div>{% endfor %}
 </div></div>
 
 <!-- ============ FACTS ============ -->
 <section class="facts wrap">
-  <div class="fact reveal"><b data-count="{{ services|length }}">0</b><span>Service Divisions</span></div>
-  <div class="fact reveal" style="--d:100ms"><b data-count="3">0</b><span>Core Values</span></div>
-  <div class="fact reveal" style="--d:200ms"><b class="txt">Udyam</b><span>Registered Enterprise</span></div>
-  <div class="fact reveal" style="--d:300ms"><b class="txt">GST</b><span>Registered Business</span></div>
+  <div class="fact reveal"><b data-count="{{ services|length }}">0</b><span>{{ t('home.fact_divisions') }}</span></div>
+  <div class="fact reveal" style="--d:100ms"><b data-count="3">0</b><span>{{ t('home.fact_values') }}</span></div>
+  <div class="fact reveal" style="--d:200ms"><b class="txt">{{ t('home.fact_udyam_title') }}</b><span>{{ t('home.fact_udyam_sub') }}</span></div>
+  <div class="fact reveal" style="--d:300ms"><b class="txt">{{ t('home.fact_gst_title') }}</b><span>{{ t('home.fact_gst_sub') }}</span></div>
 </section>
 
 <!-- ============ ABOUT ============ -->
 <section class="section" id="about">
   <div class="wrap split">
     <div class="reveal">
-      <span class="eyebrow">About PM3</span>
-      <h2>Building strong foundations with <span class="gold-text">trust</span></h2>
-      <p class="lead">PM3 Constructions & Contractors is a proprietorship led by {{ company.founder }}, based in Ukkirankottai, Tirunelveli District, Tamil Nadu. We work across wind energy, civil construction, electrical works and E&M services.</p>
-      <blockquote class="quote">We believe in building strong foundations through quality engineering, professional execution and customer trust.</blockquote>
-      <div class="btn-row"><a class="btn btn-gold" href="{{ url_for('about') }}">Know More About Us {{ ic('arrow') }}</a><a class="btn btn-ghost" href="{{ url_for('contact') }}">Contact Us</a></div>
+      <span class="eyebrow">{{ t('home.about_eyebrow') }}</span>
+      <h2>{{ t('home.about_h2_pre') }}<span class="gold-text">{{ t('home.about_h2_gold') }}</span></h2>
+      <p class="lead">{{ t('home.about_lead') }}</p>
+      <blockquote class="quote">{{ t('home.about_quote') }}</blockquote>
+      <div class="btn-row"><a class="btn btn-gold" href="{{ url_for('about') }}">{{ t('home.know_more') }} {{ ic('arrow') }}</a><a class="btn btn-ghost" href="{{ url_for('contact') }}">{{ t('home.contact_us') }}</a></div>
     </div>
     <div class="glass md-card reveal" style="--d:150ms" data-tilt>
       <div class="md-avatar" aria-hidden="true">MP</div>
-      <h3>{{ company.founder }}</h3>
-      <p class="gold">{{ company.founder_title }}</p>
-      <div class="values-row"><span>Quality</span><span>Safety</span><span>Commitment</span></div>
-      <p class="script">{{ company.tagline }}</p>
+      <h3>{{ t('site.founder_name') }}</h3>
+      <p class="gold">{{ t('site.founder_title') }}</p>
+      <div class="values-row"><span>{{ t('val.quality') }}</span><span>{{ t('val.safety') }}</span><span>{{ t('val.commitment') }}</span></div>
+      <p class="script">{{ t('site.tagline') }}</p>
     </div>
   </div>
 </section>
@@ -82,45 +82,45 @@
 <!-- ============ SERVICES ============ -->
 <section class="section alt" id="services">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">What We Do</span><h2>Our <span class="gold-text">Services</span></h2><p class="lead">Four core divisions, one commitment: dependable work delivered with professionalism.</p></div>
+    <div class="sec-head reveal"><span class="eyebrow">{{ t('home.services_eyebrow') }}</span><h2>{{ t('home.services_h2_pre') }}<span class="gold-text">{{ t('home.services_h2_gold') }}</span></h2><p class="lead">{{ t('home.services_lead') }}</p></div>
     <div class="grid-4">{% for s in services %}{{ service_card(s, loop.index0 * 100) }}{% endfor %}</div>
   </div>
 </section>
 
 <!-- ============ PROJECTS ============ -->
 <section class="section" id="projects">
-  <div class="wrap sec-head reveal"><span class="eyebrow">Our Work</span><h2>Project <span class="gold-text">Showcase</span></h2></div>
-  {% if featured %}{{ project_row({'key':'featured','title':'Featured Projects','items':featured}) }}{% endif %}
-  <div class="wrap center reveal"><a class="btn btn-ghost" href="{{ url_for('projects') }}">View All Projects {{ ic('arrow') }}</a></div>
+  <div class="wrap sec-head reveal"><span class="eyebrow">{{ t('home.projects_eyebrow') }}</span><h2>{{ t('home.projects_h2_pre') }}<span class="gold-text">{{ t('home.projects_h2_gold') }}</span></h2></div>
+  {% if featured %}{{ project_row({'key':'featured','title':featured_title,'items':featured}) }}{% endif %}
+  <div class="wrap center reveal"><a class="btn btn-ghost" href="{{ url_for('projects') }}">{{ t('home.view_all_projects') }} {{ ic('arrow') }}</a></div>
 </section>
 
 <!-- ============ WHY CHOOSE US ============ -->
 <section class="section alt" id="why">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Why PM3</span><h2>Why <span class="gold-text">Choose Us</span></h2></div>
+    <div class="sec-head reveal"><span class="eyebrow">{{ t('home.why_eyebrow') }}</span><h2>{{ t('home.why_h2_pre') }}<span class="gold-text">{{ t('home.why_h2_gold') }}</span></h2></div>
     <div class="grid-3">
-      {% for icon, t, d in [
-        ('award','Quality Work','Careful workmanship and attention to detail on every job, big or small.'),
-        ('shield','Safety First','Safe working practices to protect our people, your property and the public.'),
-        ('gear','Professional Engineering','Engineering-led planning and execution across civil, electrical and E&M works.'),
-        ('smile','Customer Satisfaction','Clear communication and a focus on delivering what you asked for.'),
-        ('flag','Commitment','We take responsibility for our promises and see work through to completion.'),
-        ('lock','Trust and Reliability','Honest dealing and dependable service – the foundation of every relationship.')] %}
-      <div class="card why reveal" style="--d:{{ loop.index0 * 80 }}ms" data-tilt><span class="why-ic">{{ ic(icon) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></div>
+      {% for icon, tk, dk in [
+        ('award','home.why_1_t','home.why_1_d'),
+        ('shield','home.why_2_t','home.why_2_d'),
+        ('gear','home.why_3_t','home.why_3_d'),
+        ('smile','home.why_4_t','home.why_4_d'),
+        ('flag','home.why_5_t','home.why_5_d'),
+        ('lock','home.why_6_t','home.why_6_d')] %}
+      <div class="card why reveal" style="--d:{{ loop.index0 * 80 }}ms" data-tilt><span class="why-ic">{{ ic(icon) }}</span><h3>{{ t(tk) }}</h3><p>{{ t(dk) }}</p></div>
       {% endfor %}
     </div>
-    <p class="slogan reveal">“{{ company.tagline }}”</p>
+    <p class="slogan reveal">“{{ t('site.tagline') }}”</p>
   </div>
 </section>
 
 <!-- ============ CTA ============ -->
 <section class="cta">
   <div class="wrap cta-in reveal">
-    <div><h2>Planning a project? Let’s talk.</h2><p>Tell us what you need and the PM3 team will review your enquiry and get back to you.</p></div>
+    <div><h2>{{ t('home.cta_h2') }}</h2><p>{{ t('home.cta_p') }}</p></div>
     <div class="btn-row">
-      <a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">Request a Quote</a>
+      <a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">{{ t('home.request_quote') }}</a>
       <a class="btn btn-ghost btn-lg" href="tel:+91{{ company.phones[0] }}">{{ ic('phone') }} {{ company.phones[0] }}</a>
-      <a class="btn btn-wa btn-lg" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like a quote for a project.') }}">{{ ic('whatsapp') }} WhatsApp</a>
+      <a class="btn btn-wa btn-lg" target="_blank" rel="noopener" href="{{ wa_link('Hello PM3, I would like a quote for a project.') }}">{{ ic('whatsapp') }} {{ t('home.cta_wa') }}</a>
     </div>
   </div>
 </section>

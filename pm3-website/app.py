@@ -23,6 +23,8 @@ from werkzeug.utils import secure_filename
 
 from config import (BASE_DIR, BUDGET_RANGES, COMPANY, CONTACT_METHODS, ENQUIRY_STATUSES,
                     PROJECT_CATEGORIES, PROJECT_TYPES, Config)
+from translations import (BUDGETS_TA, CATEGORIES_TA, METHODS_TA, PROJECT_TYPES_TA, ROW_TITLES_TA,
+                          SUPPORTED_LANGS, localize_project, localize_service, tr)
 
 try:                                   # Pillow validates + optimises uploaded photos
     from PIL import Image, ImageOps
@@ -179,13 +181,31 @@ def wants_json():
     return request.headers.get("X-Requested-With") == "fetch"
 
 
+def current_lang():
+    lang = getattr(g, "lang", None)
+    if lang in SUPPORTED_LANGS:
+        return lang
+    cookie_lang = request.cookies.get("pm3_lang", "en")
+    return cookie_lang if cookie_lang in SUPPORTED_LANGS else "en"
+
+
+@app.before_request
+def detect_lang():
+    q_lang = request.args.get("lang")
+    if q_lang in SUPPORTED_LANGS:
+        g.lang = q_lang
+    else:
+        cookie_lang = request.cookies.get("pm3_lang", "en")
+        g.lang = cookie_lang if cookie_lang in SUPPORTED_LANGS else "en"
+
+
 @app.before_request
 def csrf_protect():
     if request.method == "POST":
         sent = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token") or ""
         if not sent or not secrets.compare_digest(sent, session.get("_csrf", "")):
             if wants_json():
-                return jsonify(ok=False, message="Your session expired. Please refresh the page and try again."), 400
+                return jsonify(ok=False, message=tr("msg.csrf", current_lang())), 400
             abort(400)
 
 
@@ -286,11 +306,18 @@ def inject_globals():
         f = BASE_DIR / "static" / path
         v = int(f.stat().st_mtime) if f.exists() else 0
         return url_for("static", filename=path, v=v)
+    lang = current_lang()
     base = app.config["SITE_URL"] or request.url_root.rstrip("/")
+    nav_svcs = [localize_service(s, lang) for s in q("SELECT slug,title FROM services WHERE is_active=1 ORDER BY sort_order,id")]
+    cat_labels = CATEGORIES_TA if lang == "ta" else CATEGORY_LABELS
     return dict(company=COMPANY, csrf_token=csrf_token, wa_link=wa_link, asset=asset,
-                year=datetime.now(IST).year, site_base=base,
-                nav_services=q("SELECT slug,title FROM services WHERE is_active=1 ORDER BY sort_order,id"),
-                category_labels=CATEGORY_LABELS)
+                year=datetime.now(IST).year, site_base=base, lang=lang,
+                t=lambda key: tr(key, lang),
+                nav_services=nav_svcs,
+                category_labels=cat_labels)
+
+
+app.jinja_env.globals["t"] = lambda key: tr(key, current_lang())
 
 
 # ==========================================================================
@@ -325,20 +352,21 @@ def save_project_image(file_storage):
 
 
 def save_quote_document(file_storage):
+    lang = current_lang()
     name = secure_filename(file_storage.filename or "")
     if not name:
         return None, None
     ext = ext_of(name)
     if ext not in app.config["DOC_EXTENSIONS"]:
-        raise ValueError("Unsupported document type. Allowed: PDF, JPG, PNG, DOC, DOCX, XLS, XLSX, DWG, ZIP.")
+        raise ValueError(tr("msg.doc_type", lang))
     head = file_storage.stream.read(8)
     file_storage.stream.seek(0)
     if ext == "pdf" and not head.startswith(b"%PDF"):
-        raise ValueError("The uploaded PDF appears to be invalid.")
+        raise ValueError(tr("msg.doc_pdf", lang))
     if ext in {"jpg", "jpeg"} and not head.startswith(b"\xff\xd8"):
-        raise ValueError("The uploaded JPG appears to be invalid.")
+        raise ValueError(tr("msg.doc_jpg", lang))
     if ext == "png" and not head.startswith(b"\x89PNG"):
-        raise ValueError("The uploaded PNG appears to be invalid.")
+        raise ValueError(tr("msg.doc_png", lang))
     stored = f"{uuid.uuid4().hex}.{ext}"
     file_storage.save(Path(app.config["QUOTE_DOC_DIR"]) / stored)
     return stored, name
@@ -398,7 +426,8 @@ def uploaded_project_image(filename):
     return send_from_directory(_DEFAULT_PROJECT_UPLOAD_DIR, safe_name)
 
 
-def load_projects(published_only=True):
+def load_projects(published_only=True, localize=False):
+    lang = current_lang() if localize else "en"
     sql = "SELECT * FROM projects" + (" WHERE is_published=1" if published_only else "")
     rows = q(sql + " ORDER BY is_featured DESC, id DESC")
     imgs = defaultdict(list)
@@ -411,11 +440,14 @@ def load_projects(published_only=True):
         d["category_label"] = CATEGORY_LABELS.get(r["category"], r["category"])
         d["images"] = imgs.get(r["id"], [])
         d["cover"] = d["images"][0]["url"] if d["images"] else None
+        if localize:
+            d = localize_project(d, lang)
         out.append(d)
     return out
 
 
 def project_rows(projects):
+    lang = current_lang()
     def pick(f):
         return [p for p in projects if f(p)]
     spec = [
@@ -427,13 +459,17 @@ def project_rows(projects):
         ("recent", "Recently Completed Projects",
          sorted(pick(lambda p: p["status"] == "Completed"), key=lambda p: p["id"], reverse=True)[:12]),
     ]
-    return [dict(key=k, title=t, items=i) for k, t, i in spec if i]
+    return [
+        dict(key=k, title=ROW_TITLES_TA.get(k, t) if lang == "ta" else t, items=i)
+        for k, t, i in spec if i
+    ]
 
 
 def public_project_json(projects):
     return {p["id"]: dict(id=p["id"], title=p["title"], location=p["location"], category=p["category"],
                           category_label=p["category_label"], short_desc=p["short_desc"],
-                          details=p["details"] or "", status=p["status"], completed_on=p["completed_on"] or "",
+                          details=p["details"] or "", status=p.get("status_label", p["status"]),
+                          completed_on=p["completed_on"] or "",
                           is_sample=bool(p["is_sample"]), images=p["images"]) for p in projects}
 
 
@@ -444,12 +480,25 @@ def page(template, **ctx):
     return render_template(template, **ctx)
 
 
+@app.route("/lang/<lang_code>")
+def set_language(lang_code):
+    lang = lang_code if lang_code in SUPPORTED_LANGS else "en"
+    nxt = request.args.get("next") or url_for("index")
+    if not nxt.startswith("/") or nxt.startswith("//"):
+        nxt = url_for("index")
+    resp = redirect(nxt)
+    resp.set_cookie("pm3_lang", lang, max_age=60 * 60 * 24 * 365, samesite="Lax", httponly=False)
+    return resp
+
+
 @app.route("/")
 def index():
-    services = q("SELECT * FROM services WHERE is_active=1 ORDER BY sort_order,id")
-    projects = load_projects()
+    lang = current_lang()
+    services_ = [localize_service(s, lang) for s in q("SELECT * FROM services WHERE is_active=1 ORDER BY sort_order,id")]
+    projects = load_projects(localize=True)
     featured = [p for p in projects if p["is_featured"]] or projects[:8]
-    return page("index.html", services=services, featured=featured,
+    return page("index.html", services=services_, featured=featured,
+                featured_title=ROW_TITLES_TA["featured"] if lang == "ta" else "Featured Projects",
                 projects_json=public_project_json(projects))
 
 
@@ -460,12 +509,14 @@ def about():
 
 @app.route("/services")
 def services():
-    return page("services.html", services=q("SELECT * FROM services WHERE is_active=1 ORDER BY sort_order,id"))
+    lang = current_lang()
+    services_ = [localize_service(s, lang) for s in q("SELECT * FROM services WHERE is_active=1 ORDER BY sort_order,id")]
+    return page("services.html", services=services_)
 
 
 @app.route("/projects")
 def projects():
-    allp = load_projects()
+    allp = load_projects(localize=True)
     return page("projects.html", rows=project_rows(allp), projects_json=public_project_json(allp),
                 total=len(allp), sample_count=sum(1 for p in allp if p["is_sample"]))
 
@@ -477,10 +528,11 @@ def contact():
 
 @app.route("/contact/send", methods=["POST"])
 def contact_send():
+    lang = current_lang()
     if request.form.get("website"):                                    # honeypot
-        return jsonify(ok=True, message="Thank you!") if wants_json() else redirect(url_for("contact"))
+        return jsonify(ok=True, message=tr("msg.contact_ok", lang)) if wants_json() else redirect(url_for("contact"))
     if rate_limited(f"contact:{client_ip()}", 6, 3600):
-        msg = "Too many messages from your network. Please call us directly."
+        msg = tr("msg.contact_rate", lang)
         return (jsonify(ok=False, message=msg), 429) if wants_json() else (msg, 429)
     name = clean(request.form.get("name"), 80)
     phone_raw = clean(request.form.get("phone"), 20)
@@ -490,25 +542,25 @@ def contact_send():
     message = clean_multiline(request.form.get("message"), 2000)
     errors = {}
     if len(name) < 2:
-        errors["name"] = "Please enter your name."
+        errors["name"] = tr("msg.err_name", lang)
     if not phone and not email:
-        errors["phone"] = "Enter a valid mobile number or an email address so we can reply."
+        errors["phone"] = tr("msg.err_phone_or_email", lang)
     if phone_raw and not phone:
-        errors["phone"] = "Enter a valid 10-digit Indian mobile number."
+        errors["phone"] = tr("msg.err_phone", lang)
     if email and not EMAIL_RE.match(email):
-        errors["email"] = "Enter a valid email address."
+        errors["email"] = tr("msg.err_email", lang)
     if len(message) < 10:
-        errors["message"] = "Please write a short message (at least 10 characters)."
+        errors["message"] = tr("msg.err_message", lang)
     if errors:
-        return jsonify(ok=False, errors=errors, message="Please correct the highlighted fields."), 422
+        return jsonify(ok=False, errors=errors, message=tr("msg.fix_fields", lang)), 422
     run("INSERT INTO messages (name,phone,email,subject,message,created_at) VALUES (?,?,?,?,?,?)",
         (name, phone, email or None, subject or None, message, now_utc()))
     send_mail(app.config["MAIL_NOTIFY_TO"], f"New website message from {name}",
               f"Name: {name}\nPhone: {phone or '-'}\nEmail: {email or '-'}\nSubject: {subject or '-'}\n\n{message}",
               reply_to=email or None)
     if wants_json():
-        return jsonify(ok=True, message="Thank you! Your message has been sent. We will get back to you soon.")
-    flash("Thank you! Your message has been sent.", "success")
+        return jsonify(ok=True, message=tr("msg.contact_ok", lang))
+    flash(tr("msg.contact_ok", lang), "success")
     return redirect(url_for("contact"))
 
 
@@ -521,18 +573,27 @@ def new_enquiry_id():
     return "PM3-" + secrets.token_hex(5).upper()
 
 
+def _quote_options(lang):
+    ptypes = [(v, PROJECT_TYPES_TA.get(v, v) if lang == "ta" else v) for v in PROJECT_TYPES]
+    budgets = [(v, BUDGETS_TA.get(v, v) if lang == "ta" else v) for v in BUDGET_RANGES]
+    methods = [(v, METHODS_TA.get(v, v) if lang == "ta" else v) for v in CONTACT_METHODS]
+    return ptypes, budgets, methods
+
+
 @app.route("/quote", methods=["GET", "POST"])
 def quote_page():
-    services_ = q("SELECT id,slug,title FROM services WHERE is_active=1 ORDER BY sort_order,id")
+    lang = current_lang()
+    services_ = [localize_service(s, lang) for s in q("SELECT id,slug,title FROM services WHERE is_active=1 ORDER BY sort_order,id")]
+    ptypes_opt, budgets_opt, methods_opt = _quote_options(lang)
     if request.method == "GET":
-        return page("quote.html", services=services_, project_types=PROJECT_TYPES, budgets=BUDGET_RANGES,
-                    methods=CONTACT_METHODS, preselect=request.args.get("service", ""), values={})
+        return page("quote.html", services=services_, project_types=ptypes_opt, budgets=budgets_opt,
+                    methods=methods_opt, preselect=request.args.get("service", ""), values={})
 
     f = request.form
     if f.get("website"):                                                  # honeypot -> silently accept
         return jsonify(ok=True, enquiry_id="PM3-000000-XXXX", message="Submitted.") if wants_json() else redirect(url_for("index"))
     if rate_limited(f"quote:{client_ip()}", 8, 3600):
-        msg = "Too many enquiries from your network in a short time. Please call us on " + COMPANY["phones"][0] + "."
+        msg = tr("msg.quote_rate", lang) + COMPANY["phones"][0] + "."
         return (jsonify(ok=False, message=msg), 429) if wants_json() else (msg, 429)
 
     name = clean(f.get("name"), 80)
@@ -548,23 +609,23 @@ def quote_page():
     service = q1("SELECT id,title FROM services WHERE slug=? AND is_active=1", (service_slug,))
     errors = {}
     if len(name) < 2:
-        errors["name"] = "Please enter your full name."
+        errors["name"] = tr("msg.err_full_name", lang)
     if not phone:
-        errors["phone"] = "Enter a valid 10-digit Indian mobile number."
+        errors["phone"] = tr("msg.err_phone", lang)
     if email and not EMAIL_RE.match(email):
-        errors["email"] = "Enter a valid email address."
+        errors["email"] = tr("msg.err_email", lang)
     if method not in CONTACT_METHODS:
-        errors["contact_method"] = "Choose how you would like us to contact you."
+        errors["contact_method"] = tr("msg.err_method", lang)
     elif method == "Email" and not email:
-        errors["email"] = "Please enter your email address (you chose Email as the contact method)."
+        errors["email"] = tr("msg.err_email_method", lang)
     if not service and service_slug != "other":
-        errors["service"] = "Please select the service you need."
+        errors["service"] = tr("msg.err_service", lang)
     if len(location) < 2:
-        errors["location"] = "Please enter the project location."
+        errors["location"] = tr("msg.err_location", lang)
     if ptype not in PROJECT_TYPES:
-        errors["project_type"] = "Please select a project type."
+        errors["project_type"] = tr("msg.err_ptype", lang)
     if len(description) < 15:
-        errors["description"] = "Please describe your requirement (at least 15 characters)."
+        errors["description"] = tr("msg.err_desc", lang)
     if budget and budget not in BUDGET_RANGES:
         budget = ""
 
@@ -580,9 +641,9 @@ def quote_page():
         if doc_stored:
             delete_file(app.config["QUOTE_DOC_DIR"], doc_stored)
         if wants_json():
-            return jsonify(ok=False, errors=errors, message="Please correct the highlighted fields."), 422
-        return page("quote.html", services=services_, project_types=PROJECT_TYPES, budgets=BUDGET_RANGES,
-                    methods=CONTACT_METHODS, preselect=service_slug, values=f, errors=errors), 422
+            return jsonify(ok=False, errors=errors, message=tr("msg.fix_fields", lang)), 422
+        return page("quote.html", services=services_, project_types=ptypes_opt, budgets=budgets_opt,
+                    methods=methods_opt, preselect=service_slug, values=f, errors=errors), 422
 
     try:
         db = get_db()
@@ -607,7 +668,7 @@ def quote_page():
         log.exception("Could not save enquiry")
         if doc_stored:
             delete_file(app.config["QUOTE_DOC_DIR"], doc_stored)
-        msg = "Sorry, we could not save your enquiry just now. Please call us or use WhatsApp."
+        msg = tr("msg.quote_save_err", lang)
         return (jsonify(ok=False, message=msg), 500) if wants_json() else (msg, 500)
 
     send_mail(app.config["MAIL_NOTIFY_TO"], f"New quote enquiry {eid} – {service_title}",
@@ -619,9 +680,10 @@ def quote_page():
                   f"Dear {name},\n\nThank you for contacting PM3 Constructions & Contractors.\n"
                   f"Your enquiry ID is {eid}. Our team will review your request and contact you by {method.lower()}.\n\n"
                   f"Phone: {', '.join(COMPANY['phones'])}\n\n{COMPANY['tagline']}\n{COMPANY['name']}")
+    method_label = METHODS_TA.get(method, method) if lang == "ta" else method.lower()
     if wants_json():
-        return jsonify(ok=True, enquiry_id=eid, name=name, method=method,
-                       message="Your enquiry has been submitted successfully.",
+        return jsonify(ok=True, enquiry_id=eid, name=name, method=method_label,
+                       message=tr("msg.quote_ok", lang),
                        whatsapp=wa_link(f"Hello PM3, I submitted a quote enquiry. My enquiry ID is {eid}."))
     return redirect(url_for("quote_success", enquiry_id=eid))
 
@@ -632,7 +694,10 @@ def quote_success(enquiry_id):
              " WHERE e.enquiry_id=?", (enquiry_id,))
     if not row:
         abort(404)
-    return page("quote_success.html", enq=row)
+    lang = current_lang()
+    enq = dict(row)
+    enq["contact_method_label"] = METHODS_TA.get(row["contact_method"], row["contact_method"]) if lang == "ta" else row["contact_method"].lower()
+    return page("quote_success.html", enq=enq)
 
 
 @app.route("/robots.txt")
@@ -1039,22 +1104,26 @@ def error_response(code, title, text):
 
 @app.errorhandler(404)
 def e404(_e):
-    return error_response(404, "Page not found", "The page you are looking for does not exist or has moved.")
+    lang = current_lang()
+    return error_response(404, tr("err.404_title", lang), tr("err.404_text", lang))
 
 
 @app.errorhandler(400)
 def e400(_e):
-    return error_response(400, "Request could not be verified", "Your session may have expired. Please go back, refresh the page and try again.")
+    lang = current_lang()
+    return error_response(400, tr("err.400_title", lang), tr("err.400_text", lang))
 
 
 @app.errorhandler(413)
 def e413(_e):
-    return error_response(413, "File too large", "The upload is larger than the 16 MB limit. Please upload smaller files.")
+    lang = current_lang()
+    return error_response(413, tr("err.413_title", lang), tr("err.413_text", lang))
 
 
 @app.errorhandler(500)
 def e500(_e):
-    return error_response(500, "Something went wrong", "An unexpected error occurred. Please try again, or contact us directly.")
+    lang = current_lang()
+    return error_response(500, tr("err.500_title", lang), tr("err.500_text", lang))
 
 
 # ==========================================================================

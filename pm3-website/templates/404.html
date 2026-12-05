@@ -8,7 +8,7 @@
     <div class="err-code gold-text">{{ code }}</div>
     <h1>{{ title }}</h1>
     <p class="lead">{{ text }}</p>
-    <div class="btn-row center-row"><a class="btn btn-gold btn-lg" href="{{ url_for('index') }}">Back to Home</a><a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">Contact Us</a></div>
+    <div class="btn-row center-row"><a class="btn btn-gold btn-lg" href="{{ url_for('index') }}">{{ t('err.back_home') }}</a><a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">{{ t('home.contact_us') }}</a></div>
   </div>
 </section>
 {% endblock %}
