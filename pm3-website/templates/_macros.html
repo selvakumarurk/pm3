@@ -74,3 +74,41 @@
   </div>
 </section>
 {% endmacro %}
+
+{% macro ofc_works_section(alt=False) %}
+<section class="section {{ 'alt' if alt }}" id="ofc-works">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">{{ t('ofc.eyebrow') }}</span>
+      <h2>{{ t('ofc.h2_pre') }}<span class="gold-text">{{ t('ofc.h2_gold') }}</span></h2>
+      <p class="lead">{{ t('ofc.intro') }}</p>
+    </div>
+    <div class="ofc-grid">
+      {% for key, tk, dk in [
+        ('laying', 'ofc.1_t', 'ofc.1_d'),
+        ('splicing', 'ofc.2_t', 'ofc.2_d'),
+        ('install', 'ofc.3_t', 'ofc.3_d'),
+        ('otdr', 'ofc.4_t', 'ofc.4_d'),
+        ('maint', 'ofc.5_t', 'ofc.5_d')] %}
+      <article class="card ofc-card reveal" style="--d:{{ loop.index0 * 80 }}ms" data-tilt>
+        <div class="ofc-media">
+          {{ scene('ofc-' ~ key) }}
+          <span class="ofc-num" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+          <span class="svc-badge">{{ ic('ofc-' ~ key) }}</span>
+        </div>
+        <div class="ofc-body">
+          <h3>{{ t(tk) }}</h3>
+          <p>{{ t(dk) }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="ofc-cta center reveal">
+      <div class="btn-row center-row">
+        <a class="btn btn-gold btn-lg" href="{{ url_for('quote_page', service='other') }}">{{ t('ofc.cta_quote') }} {{ ic('arrow') }}</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">{{ ic('phone') }} {{ t('ofc.cta_contact') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endmacro %}

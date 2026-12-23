@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import ic, service_card, project_row, project_modal %}
+{% from '_macros.html' import ic, service_card, project_row, project_modal, ofc_works_section %}
 {% block content %}
 
 <!-- ============ HERO ============ -->
@@ -112,6 +112,9 @@
     <p class="slogan reveal">“{{ t('site.tagline') }}”</p>
   </div>
 </section>
+
+<!-- ============ OFC WORKS ============ -->
+{{ ofc_works_section() }}
 
 <!-- ============ CTA ============ -->
 <section class="cta">

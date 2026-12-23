@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import ic, scene, page_hero %}
+{% from '_macros.html' import ic, scene, page_hero, ofc_works_section %}
 {% block title %}{{ t('services.title') }}{% endblock %}
 {% block desc %}{{ t('services.desc') }}{% endblock %}
 {% block content %}
@@ -24,5 +24,6 @@
     <p class="note reveal">{{ t('services.note') }}</p>
   </div>
 </section>
+{{ ofc_works_section(alt=True) }}
 <section class="cta"><div class="wrap cta-in reveal"><div><h2>{{ t('services.cta_h2') }}</h2><p>{{ t('services.cta_p') }}</p></div><div class="btn-row"><a class="btn btn-gold btn-lg" href="{{ url_for('quote_page') }}">{{ t('home.request_quote') }}</a></div></div></section>
 {% endblock %}
