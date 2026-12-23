@@ -618,7 +618,7 @@ def quote_page():
         errors["contact_method"] = tr("msg.err_method", lang)
     elif method == "Email" and not email:
         errors["email"] = tr("msg.err_email_method", lang)
-    if not service and service_slug != "other":
+    if not service and service_slug not in ("other", "ofc-works"):
         errors["service"] = tr("msg.err_service", lang)
     if len(location) < 2:
         errors["location"] = tr("msg.err_location", lang)
@@ -656,7 +656,11 @@ def quote_page():
             cid = db.execute("INSERT INTO customers (name,phone,email,created_at) VALUES (?,?,?,?)",
                              (name, phone, email or None, stamp)).lastrowid
         eid = new_enquiry_id()
-        service_title = service["title"] if service else "Other / Not sure"
+        service_title = (
+            service["title"]
+            if service
+            else ("Optical Fiber Cable (OFC) Works" if service_slug == "ofc-works" else "Other / Not sure")
+        )
         db.execute(
             "INSERT INTO enquiries (enquiry_id,customer_id,service_id,service_name,project_location,project_type,"
             "description,budget,contact_method,document_path,document_name,status,ip_address,created_at,updated_at)"

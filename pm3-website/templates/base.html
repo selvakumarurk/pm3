@@ -98,6 +98,7 @@
       <h4>{{ t('foot.our_services') }}</h4>
       <ul class="links">
         {% for s in nav_services %}<li><a href="{{ url_for('services') }}#{{ s.slug }}">{{ s.title }}</a></li>{% endfor %}
+        <li><a href="{{ url_for('services') }}#ofc-works">{{ t('ofc.service_name') }}</a></li>
       </ul>
     </div>
     <div>

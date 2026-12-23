@@ -159,6 +159,7 @@ TEXT = {
         "services.cta_p": "Describe your project and we will guide you.",
         # Optical Fiber Cable (OFC) Works section
         "ofc.eyebrow": "Telecom & Fiber Infrastructure",
+        "ofc.service_name": "Optical Fiber Cable (OFC) Works",
         "ofc.h2_pre": "Optical Fiber Cable ",
         "ofc.h2_gold": "(OFC) Works",
         "ofc.intro": "Reliable end-to-end telecommunications and fiber optic network execution — from underground duct laying and precision splicing to OTDR fault testing and ongoing maintenance.",
@@ -441,6 +442,7 @@ TEXT = {
         "services.cta_p": "உங்கள் திட்டத்தை விவரியுங்கள்; நாங்கள் வழிகாட்டுகிறோம்.",
         # Optical Fiber Cable (OFC) Works section
         "ofc.eyebrow": "தொலைத்தொடர்பு & ஃபைபர் உள்கட்டமைப்பு",
+        "ofc.service_name": "ஆப்டிகல் ஃபைபர் கேபிள் (OFC) பணிகள்",
         "ofc.h2_pre": "ஆப்டிகல் ஃபைபர் கேபிள் ",
         "ofc.h2_gold": "(OFC) பணிகள்",
         "ofc.intro": "நிலத்தடி குழாய் வழி கேபிள் பதிப்பு, துல்லியமான ஃபைபர் இணைப்பு, OTDR சோதனை மற்றும் தொடர் பராமரிப்பு வரையிலான முழுமையான தொலைத்தொடர்பு மற்றும் ஆப்டிகல் ஃபைபர் உள்கட்டமைப்பு சேவைகள்.",

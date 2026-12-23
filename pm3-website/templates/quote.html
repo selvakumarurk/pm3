@@ -21,6 +21,7 @@
             <option value="">{{ t('quote.f_service_sel') }}</option>
             {% set sel = values.get('service') or preselect %}
             {% for s in services %}<option value="{{ s.slug }}" {{ 'selected' if sel == s.slug }}>{{ s.title }}</option>{% endfor %}
+            <option value="ofc-works" {{ 'selected' if sel == 'ofc-works' }}>{{ t('ofc.service_name') }}</option>
             <option value="other" {{ 'selected' if sel == 'other' }}>{{ t('quote.f_service_other') }}</option>
           </select><small class="err">{{ errors.service }}</small></div>
       </div>
